@@ -303,7 +303,7 @@ function NewStaffAccount({ onClose, onCreated }: { onClose: () => void; onCreate
           ))}
         </SelectField>
         <p className="rounded-xl bg-surface-alt p-3 text-sm leading-6 text-ink-soft">
-          Un mot de passe provisoire sera généré et affiché une seule fois, à transmettre à l’agent.
+          Un mot de passe provisoire sera généré et affiché une seule fois, à transmettre à l’agent. Il devra le remplacer par son propre mot de passe à sa première connexion.
         </p>
       </form>
     </SlidePanel>

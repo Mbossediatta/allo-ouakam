@@ -32,7 +32,12 @@ before(async () => {
     const phone = `7711100${n++}`
     const res = await app.inject({ method: 'POST', url: '/api/admin/staff', payload: { name: `Agent ${role}`, phone, role }, headers: { cookie: admin.cookie } })
     assert.equal(res.statusCode, 201, role)
-    cookies[role] = (await login(phone, res.json().temporaryPassword)).cookie
+    const temporary = res.json().temporaryPassword
+    const { cookie } = await login(phone, temporary)
+    // Premier passage : le mot de passe provisoire doit être remplacé.
+    const changed = await app.inject({ method: 'POST', url: '/api/auth/password', payload: { current: temporary, next: 'une phrase assez longue' }, headers: { cookie } })
+    assert.equal(changed.statusCode, 200, role)
+    cookies[role] = cookie
   }
 })
 after(async () => {
@@ -113,5 +118,36 @@ describe('matrice des rôles', () => {
     assert.equal((await as('Cabinet du maire', 'GET', '/api/admin/staff')).statusCode, 403)
     assert.equal((await as('Maire', 'POST', '/api/admin/staff', account)).statusCode, 201)
     assert.equal((await as('Communication', 'POST', '/api/admin/quartiers', { name: 'Nouveau', chiefName: 'Chef' })).statusCode, 403)
+  })
+})
+
+describe('mot de passe des agents', () => {
+  test('mot de passe provisoire : rien d’autre n’est permis avant de le changer', async () => {
+    const created = await as('Administrateur', 'POST', '/api/admin/staff', { name: 'Fatou Sow', phone: '77 333 44 55', role: 'Communication' })
+    const temporary = created.json().temporaryPassword
+    const first = await login('773334455', temporary)
+    assert.equal(first.body.mustChangePassword, true)
+    const blocked = await app.inject({ method: 'GET', url: '/api/admin/reports', headers: { cookie: first.cookie } })
+    assert.equal(blocked.statusCode, 403)
+    assert.equal(blocked.json().error, 'password-change-required')
+
+    const change = (payload: object, cookie = first.cookie) =>
+      app.inject({ method: 'POST', url: '/api/auth/password', payload, headers: { cookie } })
+    assert.equal((await change({ current: 'faux', next: 'une phrase assez longue' })).statusCode, 403, 'ancien mot de passe faux')
+    assert.equal((await change({ current: temporary, next: 'court' })).statusCode, 400, 'trop court')
+    assert.equal((await change({ current: temporary, next: temporary })).statusCode, 400, 'identique')
+
+    // Une autre session ouverte avec l'ancien mot de passe sera fermée.
+    const other = await login('773334455', temporary)
+    assert.equal((await change({ current: temporary, next: 'le phare des Mamelles' })).statusCode, 200)
+    const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: first.cookie } })
+    assert.equal(me.json().mustChangePassword, false)
+    assert.equal((await app.inject({ method: 'GET', url: '/api/admin/reports', headers: { cookie: first.cookie } })).statusCode, 200)
+    assert.equal((await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: other.cookie } })).statusCode, 401, 'autre session fermée')
+
+    // L'ancien mot de passe ne marche plus, le nouveau oui.
+    const old = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { identifier: '773334455', password: temporary } })
+    assert.equal(old.statusCode, 401)
+    await login('773334455', 'le phare des Mamelles')
   })
 })

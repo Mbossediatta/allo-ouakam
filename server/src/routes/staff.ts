@@ -37,7 +37,7 @@ export async function staffRoutes(app: FastifyInstance, { db }: { db: Db }) {
     if ((await db.query(`SELECT 1 FROM staff WHERE phone = $1`, [phone])).length) return reply.code(409).send({ error: 'phone-exists' })
     const password = temporaryPassword()
     const [row] = await db.query<StaffRow>(
-      `INSERT INTO staff (phone, name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING *`,
+      `INSERT INTO staff (phone, name, role, password_hash, must_change_password) VALUES ($1, $2, $3, $4, true) RETURNING *`,
       [phone, s.name, s.role, await hashPassword(password)],
     )
     await audit(db, req.staff!, 'Compte d’agent créé', `${s.name} · ${s.role}`)

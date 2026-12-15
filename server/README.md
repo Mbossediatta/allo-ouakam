@@ -66,3 +66,15 @@ npm test   # base PGlite en mémoire : aucune donnée réelle touchée
 - Médias publiés par la mairie (journal vocal) : publics.
 - Le format est reconnu dans le contenu du fichier (JPEG, PNG, WebP ; WebM, OGG, MP4/M4A, MP3, WAV), jamais d'après son nom. Plafonds : 8 Mo par photo, 6 Mo par message vocal, 40 Mo pour un média de la mairie. Le site réduit les photos avant l'envoi.
 - Les octets sont dans `UPLOAD_DIR` (par défaut `server/.data/uploads`), la fiche dans la table `files`. **En production, sauvegardez ce dossier avec la base**, et autorisez des requêtes de 40 Mo sur le proxy (Nginx : `client_max_body_size 40m;`).
+
+## Données de départ (publiques et sourcées)
+
+```bash
+npm run import:ouakam
+```
+
+Ajoute, sans doublon si on le relance : 26 équipements de la commune tirés d'OpenStreetMap (écoles, santé, marchés, dans la limite « Commune de Ouakam »), des actualités publiées par la commune et le chantier de pavage de la Cité Avion. Rien n'est inventé : ni chef de quartier, ni artisan, ni chiffre. Les sources sont indiquées en tête de `scripts/import-ouakam.ts`.
+
+## Mots de passe des agents
+
+Un compte créé (espace mairie ou `staff:create`) reçoit un mot de passe provisoire. À la première connexion, l'agent doit le remplacer (10 caractères au moins) : le serveur refuse tout le reste tant que ce n'est pas fait. Chaque agent peut ensuite changer son mot de passe depuis le menu ; ses autres sessions sont alors fermées.

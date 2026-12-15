@@ -25,8 +25,9 @@ await migrate(db)
 const password = temporaryPassword()
 const phone = normalizePhone(values.phone)
 await db.query(
-  `INSERT INTO staff (phone, name, role, password_hash) VALUES ($1, $2, $3, $4)
-   ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash, active = true`,
+  `INSERT INTO staff (phone, name, role, password_hash, must_change_password) VALUES ($1, $2, $3, $4, true)
+   ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash,
+     active = true, must_change_password = true`,
   [phone, values.name.trim(), values.role, await hashPassword(password)],
 )
 // Un nouveau mot de passe ferme les sessions ouvertes avec l'ancien.

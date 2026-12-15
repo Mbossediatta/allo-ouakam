@@ -11,6 +11,7 @@ import {
   ExternalLink,
   HardHat,
   History,
+  KeyRound,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -35,6 +36,7 @@ import { cn, Skeleton } from '@/components/ui'
 import { EASE } from '@/components/motion'
 import { reportState } from './shared'
 import StaffLogin from './StaffLogin'
+import { ForcedPasswordChange, PasswordPanel } from './ChangePassword'
 
 /** module : droit nécessaire pour voir la page (aucun pour le tableau de bord). */
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean; count?: 'reports' | 'appointments'; module?: Module }
@@ -89,18 +91,20 @@ export default function AdminRoot() {
   }, [])
   if (session === undefined) return <div className="grid min-h-dvh place-items-center bg-[#f5f6f8]"><Skeleton className="h-10 w-48" /></div>
   if (!session) return <StaffLogin space="admin" onSignedIn={() => { queryClient.removeQueries({ queryKey: ['admin'] }); setSession(getSession()) }} />
+  const leave = () => {
+    void signOut()
+    // Rien de l'espace mairie ne reste en mémoire après déconnexion.
+    queryClient.removeQueries({ queryKey: ['admin'] })
+    setSession(null)
+  }
+  if (session.mustChangePassword) return <ForcedPasswordChange name={session.name} onDone={setSession} onSignOut={leave} />
   return (
     <AccessContext.Provider value={session.access}>
       <AdminShell
         name={session.name}
         role={session.role}
         access={session.access}
-        onSignOut={() => {
-          void signOut()
-          // Rien de l'espace mairie ne reste en mémoire après déconnexion.
-          queryClient.removeQueries({ queryKey: ['admin'] })
-          setSession(null)
-        }}
+        onSignOut={leave}
       />
     </AccessContext.Provider>
   )
@@ -112,6 +116,7 @@ const navFor = (access: AccessMap) =>
 
 function AdminShell({ name, role, access, onSignOut }: { name: string; role: string; access: AccessMap; onSignOut: () => void }) {
   const [open, setOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const { pathname } = useLocation()
   const current = NAV.flatMap(({ items }) => items).find((item) => item.to === pathname)
   const currentPage = current?.label ?? 'Espace mairie'
@@ -133,7 +138,7 @@ function AdminShell({ name, role, access, onSignOut }: { name: string; role: str
 
       {/* Colonne fixe (ordinateur) */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-white/5 bg-night text-white lg:flex">
-        <Sidebar name={name} role={role} access={access} onSignOut={onSignOut} />
+        <Sidebar name={name} role={role} access={access} onSignOut={onSignOut} onChangePassword={() => setPasswordOpen(true)} />
       </aside>
 
       {/* Tiroir (mobile) */}
@@ -151,7 +156,16 @@ function AdminShell({ name, role, access, onSignOut }: { name: string; role: str
               <button type="button" onClick={() => setOpen(false)} className="absolute top-3 right-3 grid size-10 place-items-center rounded-full hover:bg-white/10" aria-label="Fermer le menu">
                 <X className="size-5" aria-hidden />
               </button>
-              <Sidebar name={name} role={role} access={access} onSignOut={onSignOut} />
+              <Sidebar
+                name={name}
+                role={role}
+                access={access}
+                onSignOut={onSignOut}
+                onChangePassword={() => {
+                  setOpen(false)
+                  setPasswordOpen(true)
+                }}
+              />
             </motion.aside>
           </>
         )}
@@ -197,6 +211,7 @@ function AdminShell({ name, role, access, onSignOut }: { name: string; role: str
           </Suspense>
         </div>
       </main>
+      <AnimatePresence>{passwordOpen && <PasswordPanel onClose={() => setPasswordOpen(false)} />}</AnimatePresence>
     </div>
   )
 }
@@ -213,7 +228,19 @@ function Brand() {
   )
 }
 
-function Sidebar({ name, role, access, onSignOut }: { name: string; role: string; access: AccessMap; onSignOut: () => void }) {
+function Sidebar({
+  name,
+  role,
+  access,
+  onSignOut,
+  onChangePassword,
+}: {
+  name: string
+  role: string
+  access: AccessMap
+  onSignOut: () => void
+  onChangePassword: () => void
+}) {
   const navigate = useNavigate()
   const reports = useAdminReports(access.reports !== 'none')
   const appts = useAppointments(access.appointments !== 'none')
@@ -268,6 +295,15 @@ function Sidebar({ name, role, access, onSignOut }: { name: string; role: string
           <p className="truncate text-sm font-semibold">{name}</p>
           <p className="truncate text-[0.6875rem] text-white/55">{role}</p>
         </div>
+        <button
+          type="button"
+          title="Changer mon mot de passe"
+          onClick={onChangePassword}
+          className="grid size-9 shrink-0 place-items-center rounded-xl text-white/65 transition-colors duration-150 hover:bg-white/10 hover:text-white"
+        >
+          <KeyRound className="size-4" aria-hidden />
+          <span className="sr-only">Changer mon mot de passe</span>
+        </button>
         <Link to="/" title="Voir le portail habitants" className="grid size-9 shrink-0 place-items-center rounded-xl text-white/65 transition-colors duration-150 hover:bg-white/10 hover:text-white">
           <ExternalLink className="size-4" aria-hidden />
           <span className="sr-only">Voir le portail habitants</span>

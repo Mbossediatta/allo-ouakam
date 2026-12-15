@@ -206,6 +206,11 @@ const MIGRATIONS: string[] = [
   CREATE INDEX files_report_idx ON files(report_id);
   CREATE INDEX files_orphans_idx ON files(created_at) WHERE report_id IS NULL AND NOT public;
   `,
+
+  // 5 — un mot de passe provisoire (dicté à l'agent) doit être remplacé à la première connexion.
+  `
+  ALTER TABLE staff ADD COLUMN must_change_password boolean NOT NULL DEFAULT false;
+  `,
 ]
 
 export async function migrate(db: Db) {

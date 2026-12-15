@@ -9,7 +9,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "staff:create": "tsx --env-file-if-exists=.env scripts/create-staff.ts"
+    "staff:create": "tsx --env-file-if-exists=.env scripts/create-staff.ts",
+    "import:ouakam": "tsx --env-file-if-exists=.env scripts/import-ouakam.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

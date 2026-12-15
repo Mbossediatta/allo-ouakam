@@ -238,7 +238,7 @@
   },
   "rdv": {
     "title": "Rendez-vous ak méer bi",
-    "intro": "Kabine méer bi dina dëggal bépp laaj ci SMS.",
+    "intro": "Kabine méer bi dina xool bépp laaj, te woote la ci nimero bi nga bind.",
     "subject": "Lu tax nga bëgg rendez-vous",
     "subjectPh": "Misaal : projetu mbootaayu ndaw ñi",
     "name": "Sa tur ak sa sant",
@@ -248,7 +248,7 @@
     "noSlots": "Amul waxtu bu wéy léegi. Dellusil ayu-bés bi di ñëw.",
     "submit": "Laaj rendez-vous",
     "successTitle": "Laaj bi dem na",
-    "successText": "Waxtu bi nga laaj : {{date}}. Kabine bi dina la dëggal ci SMS. Référence : {{ref}}."
+    "successText": "Waxtu bi nga laaj : {{date}}. Kabine bi dina la woote ci nimero bi nga bind. Référence : {{ref}}."
   },
   "budget": {
     "title": "Budget participatif",

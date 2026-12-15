@@ -49,6 +49,8 @@ export interface StaffUser {
   name: string
   role: string
   phone: string
+  /** Mot de passe provisoire encore en place : seul le changement de mot de passe est permis. */
+  mustChangePassword: boolean
 }
 
 export async function createSession(db: Db, staffId: number) {
@@ -60,6 +62,11 @@ export async function createSession(db: Db, staffId: number) {
   return { token, expires }
 }
 
+/** Après un changement de mot de passe : toutes les autres sessions de l'agent sont fermées. */
+export async function destroyOtherSessions(db: Db, staffId: number, keepToken: string | undefined) {
+  await db.query(`DELETE FROM sessions WHERE staff_id = $1 AND token_hash <> $2`, [staffId, sha256(keepToken ?? '')])
+}
+
 export async function destroySession(db: Db, token: string | undefined) {
   if (token) await db.query(`DELETE FROM sessions WHERE token_hash = $1`, [sha256(token)])
 }
@@ -67,7 +74,8 @@ export async function destroySession(db: Db, token: string | undefined) {
 export async function staffFromToken(db: Db, token: string | undefined): Promise<StaffUser | null> {
   if (!token) return null
   const rows = await db.query<StaffUser>(
-    `SELECT s.id, s.name, s.role, s.phone FROM sessions x JOIN staff s ON s.id = x.staff_id
+    `SELECT s.id, s.name, s.role, s.phone, s.must_change_password AS "mustChangePassword"
+     FROM sessions x JOIN staff s ON s.id = x.staff_id
      WHERE x.token_hash = $1 AND x.expires_at > now() AND s.active`,
     [sha256(token)],
   )
@@ -95,10 +103,11 @@ declare module 'fastify' {
 export const requireStaff = (db: Db) => async (req: FastifyRequest, reply: FastifyReply) => {
   const staff = await staffFromToken(db, req.cookies[COOKIE])
   if (!staff) return reply.code(401).send({ error: 'unauthenticated' })
+  if (staff.mustChangePassword) return reply.code(403).send({ error: 'password-change-required' })
   if (!allowed(staff.role, req.method, req.routeOptions.url ?? req.url)) return reply.code(403).send({ error: 'forbidden' })
   req.staff = staff
 }
 
-export async function audit(db: Pick<Db, 'query'>, staff: StaffUser, action: string, target: string) {
+export async function audit(db: Pick<Db, 'query'>, staff: Pick<StaffUser, 'id' | 'name'>, action: string, target: string) {
   await db.query(`INSERT INTO audit (staff_id, who, action, target) VALUES ($1, $2, $3, $4)`, [staff.id, staff.name, action, target])
 }

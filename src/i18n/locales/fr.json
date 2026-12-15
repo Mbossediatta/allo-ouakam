@@ -96,8 +96,8 @@
     "track": {
       "title": "Vous avez déjà fait une demande ?",
       "label": "Numéro de suivi",
-      "help": "Il est écrit dans le SMS reçu après votre signalement.",
-      "error": "Le numéro commence par OUK, par exemple OUK-2026-1457. Vérifiez le SMS.",
+      "help": "Il s’affiche à la fin de votre signalement et reste dans « Mon espace » sur ce téléphone.",
+      "error": "Le numéro commence par OUK, par exemple OUK-2026-1457.",
       "submit": "Voir",
       "short": "N° de suivi OUK-…"
     },
@@ -205,7 +205,7 @@
       "title": "La mairie à votre service",
       "visit": "Venir à la mairie",
       "contact": "Tous les contacts",
-      "rdv": "Une question, un projet d’association ? Demandez un créneau, le cabinet vous confirme par SMS.",
+      "rdv": "Une question, un projet d’association ? Demandez un créneau, le cabinet vous recontacte.",
       "rdvCta": "Demander un rendez-vous",
       "lead": "Horaires, adresse, budget de la commune et rendez-vous : l’essentiel pour vos démarches."
     },
@@ -303,7 +303,7 @@
     "consent": "J’accepte que la mairie utilise ces informations pour traiter ma demande.",
     "submit": "Envoyer",
     "successTitle": "Signalement envoyé",
-    "successText": "Un SMS de confirmation vous est envoyé avec ce numéro.",
+    "successText": "Notez ce numéro : il permet de suivre votre signalement. Il est aussi gardé dans « Mon espace » sur ce téléphone.",
     "track": "Suivre ma demande",
     "newReport": "Faire un autre signalement",
     "queuedTitle": "En attente de réseau",
@@ -327,7 +327,7 @@
     "receipt": "Récépissé",
     "receiptType": "Objet",
     "receiptDate": "Envoyé le",
-    "receiptDelay": "Votre demande est transmise au service concerné. Vous recevez un SMS à chaque étape du traitement.",
+    "receiptDelay": "Votre demande est transmise au service concerné. Suivez chaque étape du traitement avec votre numéro de suivi.",
     "fileUnsupported": "Format de photo non reconnu. Prenez la photo avec l’appareil du téléphone, ou choisissez une image JPEG ou PNG.",
     "fileTooLarge": "La photo ou le message vocal est trop lourd. Raccourcissez l’enregistrement ou changez de photo."
   },
@@ -356,7 +356,7 @@
     "intro": "Ce que vous pouvez faire avec la mairie depuis votre téléphone.",
     "rdv": {
       "title": "Rendez-vous avec le maire",
-      "desc": "Le cabinet confirme le créneau par SMS.",
+      "desc": "Le cabinet vous recontacte pour confirmer le créneau.",
       "short": "Rendez-vous avec le maire"
     },
     "budget": {
@@ -376,7 +376,7 @@
     },
     "track": {
       "title": "Suivre une demande",
-      "desc": "Avec le numéro reçu par SMS.",
+      "desc": "Avec le numéro donné à la fin du signalement.",
       "short": "Suivre une demande"
     },
     "figures": {
@@ -406,7 +406,7 @@
   },
   "rdv": {
     "title": "Rendez-vous avec le maire",
-    "intro": "Le cabinet du maire confirme chaque demande par SMS.",
+    "intro": "Le cabinet du maire étudie chaque demande et vous recontacte au numéro indiqué.",
     "subject": "Objet du rendez-vous",
     "subjectPh": "Ex. : projet d’association de jeunes",
     "name": "Votre nom complet",
@@ -416,7 +416,7 @@
     "noSlots": "Aucun créneau libre pour l’instant. Revenez la semaine prochaine.",
     "submit": "Demander le rendez-vous",
     "successTitle": "Demande envoyée",
-    "successText": "Créneau demandé : {{date}}. Le cabinet vous confirmera par SMS. Référence : {{ref}}."
+    "successText": "Créneau demandé : {{date}}. Le cabinet vous recontactera au numéro indiqué. Référence : {{ref}}."
   },
   "budget": {
     "title": "Budget participatif",
@@ -607,7 +607,7 @@
     "report": {
       "title": "Après votre envoi",
       "steps": [
-        "Vous recevez un numéro de suivi par SMS, du type OUK-2026-1457.",
+        "Vous recevez un numéro de suivi, du type OUK-2026-1457 : notez-le.",
         "Le service concerné (voirie, éclairage, propreté…) prend en charge votre demande.",
         "Vous êtes prévenu à chaque étape, jusqu’à la résolution."
       ]
@@ -616,7 +616,7 @@
       "title": "Comment voter",
       "steps": [
         "Choisissez votre quartier et lisez les projets proposés.",
-        "Confirmez votre numéro avec le code reçu par SMS, puis cochez un projet.",
+        "Indiquez votre numéro de téléphone, puis cochez un projet.",
         "Un vote par numéro de téléphone. Les projets les plus soutenus sont financés en 2027."
       ]
     },
@@ -632,7 +632,7 @@
       "title": "Comment se passe le rendez-vous",
       "steps": [
         "Décrivez l’objet de votre demande et choisissez un créneau.",
-        "Le cabinet du maire confirme le rendez-vous par SMS.",
+        "Le cabinet du maire vous recontacte pour confirmer le rendez-vous.",
         "Présentez-vous à la mairie avec votre pièce d’identité."
       ]
     }

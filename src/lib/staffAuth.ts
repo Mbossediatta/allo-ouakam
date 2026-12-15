@@ -13,6 +13,8 @@ export interface StaffSession {
   role: string
   /** Droits par module, donnés par le serveur. */
   access: AccessMap
+  /** Mot de passe provisoire : l'agent doit d'abord le remplacer. */
+  mustChangePassword?: boolean
 }
 
 const KEY = 'ouakam:staff-session'
@@ -23,7 +25,7 @@ export function getSession(): StaffSession | null {
     const raw = sessionStorage.getItem(KEY)
     if (!raw) return null
     const s = JSON.parse(raw) as Partial<StaffSession>
-    return s.name && s.role ? { name: s.name, role: s.role, access: s.access ?? NO_ACCESS } : null
+    return s.name && s.role ? { name: s.name, role: s.role, access: s.access ?? NO_ACCESS, mustChangePassword: s.mustChangePassword } : null
   } catch {
     return null
   }
@@ -47,6 +49,12 @@ export async function signIn(identifier: string, password: string): Promise<Staf
     if ((e as { status?: number }).status === 401) return null
     throw e
   }
+}
+
+/** Remplace le mot de passe de l'agent connecté ; ses autres sessions sont fermées par le serveur. */
+export async function changePassword(current: string, next: string) {
+  await http('POST', '/api/auth/password', { current, next })
+  return checkSession()
 }
 
 export async function signOut() {
