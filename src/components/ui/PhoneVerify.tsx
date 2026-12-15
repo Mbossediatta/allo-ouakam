@@ -8,9 +8,13 @@ import { Button } from './Button'
 import { TextField } from './Field'
 
 /**
- * Vérification du numéro par code (pas de compte, pas de mot de passe).
- * Code de démonstration : 1234 — l'envoi réel du SMS viendra avec le backend.
+ * Numéro de l'habitant (pas de compte, pas de mot de passe).
+ * Vérification par SMS désactivée en attendant le choix du fournisseur avec la mairie :
+ * le numéro saisi est pris tel quel. Pour l'activer : VITE_SMS_VERIFICATION=1
+ * (le code est alors encore simulé, 1234, tant que le serveur n'envoie pas de SMS).
  */
+const SMS_VERIFICATION = import.meta.env.VITE_SMS_VERIFICATION === '1'
+
 export function PhoneVerify({ onVerified }: { onVerified?: (phone: string) => void }) {
   const { t } = useTranslation()
   const { setVerifiedPhone } = usePrefs()
@@ -23,6 +27,12 @@ export function PhoneVerify({ onVerified }: { onVerified?: (phone: string) => vo
   const sendCode = async () => {
     if (!isValidPhone(phone)) return setError(t('errors.phone'))
     setError('')
+    if (!SMS_VERIFICATION) {
+      const p = normalizePhone(phone)
+      setVerifiedPhone(p)
+      onVerified?.(p)
+      return
+    }
     setBusy(true)
     await api.sendCode(normalizePhone(phone))
     setBusy(false)
@@ -61,7 +71,7 @@ export function PhoneVerify({ onVerified }: { onVerified?: (phone: string) => vo
           placeholder="77 123 45 67"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          help={t('verify.phoneHelp')}
+          help={SMS_VERIFICATION ? t('verify.phoneHelp') : t('verify.phoneHelpNoSms')}
           error={error}
         />
       ) : (
@@ -78,7 +88,7 @@ export function PhoneVerify({ onVerified }: { onVerified?: (phone: string) => vo
         />
       )}
       <Button type="submit" block loading={busy} icon={<ShieldCheck className="size-5" aria-hidden />}>
-        {step === 'phone' ? t('verify.sendCode') : t('verify.verify')}
+        {step === 'code' ? t('verify.verify') : SMS_VERIFICATION ? t('verify.sendCode') : t('verify.continue')}
       </Button>
       {step === 'code' && (
         <button

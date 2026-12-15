@@ -472,7 +472,9 @@
     "codeHelp": "Version de démonstration : le code est 1234.",
     "verify": "Valider",
     "badCode": "Code incorrect. Vérifiez le SMS.",
-    "changeNumber": "Changer de numéro"
+    "changeNumber": "Changer de numéro",
+    "continue": "Continuer",
+    "phoneHelpNoSms": "Pas de compte ni de mot de passe : votre numéro sert à retrouver vos signalements et vos votes sur ce téléphone."
   },
   "me": {
     "title": "Mon espace",

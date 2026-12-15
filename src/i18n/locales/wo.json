@@ -301,7 +301,9 @@
     "codeHelp": "Version démonstration : code bi mooy 1234.",
     "verify": "Dëggal",
     "badCode": "Code bi baaxul. Seetal SMS bi.",
-    "changeNumber": "Soppi nimero"
+    "changeNumber": "Soppi nimero",
+    "continue": "Dem ci kanam",
+    "phoneHelpNoSms": "Amul compte, amul mot de passe : sa nimero mooy tax nga gis say signalement ak say vote ci telefon bii."
   },
   "me": {
     "title": "Sama béreb",
