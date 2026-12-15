@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import Home from '@/pages/public/Home'
+import { RouteError } from '@/components/RouteError'
 
 // Chaque écran est chargé à la demande : la page d'accueil reste légère en 3G.
 const Realisations = lazy(() => import('@/pages/public/Realisations'))
@@ -40,6 +41,7 @@ const AdminVoiceJournal = lazy(() => import('@/pages/admin/VoiceJournalAdmin'))
 const router = createBrowserRouter([
   {
     element: <PublicLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
       { path: 'realisations', element: <Realisations />, handle: { title: 'real.titleShort' } },
@@ -66,6 +68,7 @@ const router = createBrowserRouter([
   {
     path: 'admin',
     element: <AdminRoot />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <AdminDashboard /> },
       { path: 'signalements', element: <AdminReports /> },
@@ -97,6 +100,8 @@ const PRELOAD = [
   () => import('@/pages/public/Suivi'),
   () => import('@/pages/public/RealisationDetail'),
   () => import('@/pages/public/MonEspace'),
+  () => import('@/pages/public/Actualites'),
+  () => import('@/pages/public/ActualiteDetail'),
 ]
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500))
