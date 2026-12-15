@@ -27,6 +27,7 @@ const quartierSchema = z
     chiefName: z.string().trim().min(2, 'Saisissez le nom du chef de quartier.').max(80, '80 caractères maximum.'),
     lat: latitudeSchema,
     lng: longitudeSchema,
+    population: z.string().trim().refine((v) => !v || /^\d{1,8}$/.test(v), 'Nombre d’habitants entier.'),
   })
   .refine((values) => Boolean(values.lat) === Boolean(values.lng), {
     message: 'Renseignez les deux coordonnées ou laissez-les vides.',
@@ -57,6 +58,7 @@ export default function QuartiersAdmin() {
         chiefName: input.chiefName,
         lat: input.lat ? Number(input.lat) : undefined,
         lng: input.lng ? Number(input.lng) : undefined,
+        population: input.population ? Number(input.population) : undefined,
       }
       return input.id
         ? adminApi.updateQuartier({ ...quartier, id: input.id })
@@ -140,6 +142,11 @@ export default function QuartiersAdmin() {
                   {quartier.lat !== undefined && quartier.lng !== undefined
                     ? `Coordonnées : ${quartier.lat.toFixed(4)}, ${quartier.lng.toFixed(4)}`
                     : 'Coordonnées cartographiques non renseignées'}
+                </p>
+                <p className="mt-1 text-xs text-ink-soft">
+                  {quartier.population !== undefined
+                    ? `${quartier.population.toLocaleString('fr-FR')} habitants`
+                    : 'Population non renseignée'}
                 </p>
               </div>
               <button
@@ -434,6 +441,7 @@ function QuartierPanel({
       chiefName: quartier?.chiefName ?? '',
       lat: quartier?.lat === undefined ? '' : String(quartier.lat),
       lng: quartier?.lng === undefined ? '' : String(quartier.lng),
+      population: quartier?.population === undefined ? '' : String(quartier.population),
     },
   })
 
@@ -460,6 +468,16 @@ function QuartierPanel({
         <MutationFeedback error={error} />
         <TextField label="Nom du quartier" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <TextField label="Nom complet du chef de quartier" autoComplete="name" error={errors.chiefName?.message} {...register('chiefName')} />
+        <TextField
+          label="Nombre d’habitants"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          placeholder="Ex. : 11800"
+          optionalLabel="facultatif"
+          error={errors.population?.message}
+          {...register('population')}
+        />
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label="Latitude"

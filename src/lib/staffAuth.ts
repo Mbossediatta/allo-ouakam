@@ -1,35 +1,55 @@
 /**
- * Session de l'espace mairie — VERSION DE DÉMONSTRATION.
- * Aucune sécurité réelle : à remplacer par une authentification côté serveur
- * (comptes nominatifs, mots de passe hachés, journal des actions) avant la mise en ligne.
+ * Session de l'espace mairie : le serveur pose un cookie httpOnly ; le navigateur ne garde
+ * que le nom et le rôle affichés, pour l'en-tête.
  */
-import { isValidPhone, normalizePhone } from './format'
+import { http } from '@/data/http'
+import { NO_ACCESS, type AccessMap } from './permissions'
 
+/** Compte de développement : n'existe que si le serveur tourne avec SEED_DEMO=1 (jamais en production). */
 export const DEMO_ACCOUNT = { identifier: '77 000 00 00', password: 'demo2026' }
 
 export interface StaffSession {
   name: string
   role: string
+  /** Droits par module, donnés par le serveur. */
+  access: AccessMap
 }
 
 const KEY = 'ouakam:staff-session'
 
+/** Dernière session connue (affichage seulement : le serveur reste seul juge). */
 export function getSession(): StaffSession | null {
   try {
     const raw = sessionStorage.getItem(KEY)
-    return raw ? (JSON.parse(raw) as StaffSession) : null
+    if (!raw) return null
+    const s = JSON.parse(raw) as Partial<StaffSession>
+    return s.name && s.role ? { name: s.name, role: s.role, access: s.access ?? NO_ACCESS } : null
   } catch {
     return null
   }
 }
+const remember = (s: StaffSession | null) => (s ? sessionStorage.setItem(KEY, JSON.stringify(s)) : sessionStorage.removeItem(KEY))
 
-export function signIn(identifier: string, password: string): StaffSession | null {
-  if (!isValidPhone(identifier) || normalizePhone(identifier) !== normalizePhone(DEMO_ACCOUNT.identifier) || password !== DEMO_ACCOUNT.password) return null
-  const session = { name: 'Compte de démonstration', role: 'Service des relations avec les usagers' }
-  sessionStorage.setItem(KEY, JSON.stringify(session))
-  return session
+/** Vérifie auprès du serveur que la session est toujours valable. */
+export async function checkSession(): Promise<StaffSession | null> {
+  const s = await http<StaffSession>('GET', '/api/auth/me').catch(() => null)
+  remember(s)
+  return s
 }
 
-export function signOut() {
-  sessionStorage.removeItem(KEY)
+/** null si identifiants refusés ; lève une erreur si le serveur est injoignable ou limite les essais. */
+export async function signIn(identifier: string, password: string): Promise<StaffSession | null> {
+  try {
+    const s = await http<StaffSession>('POST', '/api/auth/login', { identifier, password })
+    remember(s)
+    return s
+  } catch (e) {
+    if ((e as { status?: number }).status === 401) return null
+    throw e
+  }
+}
+
+export async function signOut() {
+  remember(null)
+  await http('POST', '/api/auth/logout').catch(() => undefined)
 }

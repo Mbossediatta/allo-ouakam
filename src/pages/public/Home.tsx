@@ -28,6 +28,7 @@ import { SiteSearch } from '@/components/SiteSearch'
 import { CountUp, EASE, Reveal, StaggerItem, StaggerList } from '@/components/motion'
 import { ErrorState, PlacePhoto, Skeleton, VoicePill, cn } from '@/components/ui'
 import { useAnnouncements, useBudget, useMayorSlots, useQuartierStats, useQuartiers, useRealisations, useVoiceJournal } from '@/data/queries'
+import { fileUrl } from '@/data/http'
 import { PHOTOS, type PhotoKey } from '@/data/photos'
 import type { ReportType } from '@/data/types'
 import { useLang } from '@/hooks/useLang'
@@ -464,7 +465,7 @@ function News() {
               <div className="flex h-full flex-col justify-between gap-4 rounded-card bg-primary-soft p-5 lg:p-6">
                 <p className="kicker">{t('home.news.radio')}</p>
                 <VoicePill
-                  src={journal.data.audioUrl}
+                  src={fileUrl(journal.data.audioUrl)}
                   label={t('home.notices.journal')}
                   title={l(journal.data.title)}
                   meta={t('home.notices.duration', { count: Math.round(journal.data.durationSec / 60) })}

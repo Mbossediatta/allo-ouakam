@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useCanEdit } from '@/lib/permissions'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -38,6 +39,7 @@ type ProjectFields = Pick<BudgetProject, 'title' | 'description' | 'cost'>
 
 export default function BudgetAdmin() {
   const { l } = useLang()
+  const canEdit = useCanEdit('participation')
   const { data, isPending, isError, refetch } = useAdminBudget()
   const quartiers = useQuartiers()
   const queryClient = useQueryClient()
@@ -114,7 +116,7 @@ export default function BudgetAdmin() {
                       {campaign ? ` · ${campaign.endsAt ? `Fin le ${formatDate(campaign.endsAt, 'fr', { dateStyle: 'medium' })}` : 'Campagne à configurer'}` : ''}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  {canEdit && <div className="flex gap-2">
                     {campaign && (
                       <Button
                         variant="secondary"
@@ -133,7 +135,7 @@ export default function BudgetAdmin() {
                     >
                       Projet
                     </Button>
-                  </div>
+                  </div>}
                 </header>
                 {projects.length ? (
                   <ul className="flex flex-col gap-3">
@@ -148,7 +150,7 @@ export default function BudgetAdmin() {
                                 {formatNumber(project.votes, 'fr')} votes · {formatFCFAShort(project.cost, 'fr')} · {percentage} %
                               </p>
                             </div>
-                            <div className="flex shrink-0 gap-1">
+                            {canEdit && <div className="flex shrink-0 gap-1">
                               <button
                                 type="button"
                                 onClick={() => setProjectToEdit({ quartierId: quartier.id, project })}
@@ -170,7 +172,7 @@ export default function BudgetAdmin() {
                                   <Trash2 className="size-4" aria-hidden />
                                 </button>
                               ) : null}
-                            </div>
+                            </div>}
                           </div>
                           <div className="mt-2 h-2 rounded-full bg-surface-alt">
                             <div

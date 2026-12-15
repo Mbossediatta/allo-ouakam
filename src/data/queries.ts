@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { adminApi, api } from './api'
+import { http } from './http'
+import type { AccessMap, Module } from '@/lib/permissions'
 
-export const useKeyFigures = () => useQuery({ queryKey: ['keyFigures'], queryFn: api.keyFigures })
 export const useQuartiers = () => useQuery({ queryKey: ['quartiers'], queryFn: api.quartiers, staleTime: Infinity })
 export const useRealisations = () => useQuery({ queryKey: ['realisations'], queryFn: api.realisations })
 export const useRealisation = (id: string) =>
@@ -30,12 +31,20 @@ export const useConsultationResults = (quartierId: string) =>
   })
 
 // ---------- Espace mairie ----------
-export const useAdminReports = () => useQuery({ queryKey: ['admin', 'reports'], queryFn: adminApi.reports })
-export const useAppointments = () => useQuery({ queryKey: ['admin', 'appointments'], queryFn: adminApi.appointments })
-export const useAdminBudget = () => useQuery({ queryKey: ['admin', 'budget'], queryFn: adminApi.budget })
-export const useStaffAccountDrafts = () => useQuery({ queryKey: ['admin', 'staffAccountDrafts'], queryFn: adminApi.staffAccountDrafts })
+// enabled : faux quand le rôle de l'agent n'a pas accès au module (évite des refus inutiles).
+export const useAdminReports = (enabled = true) => useQuery({ queryKey: ['admin', 'reports'], queryFn: adminApi.reports, enabled })
+export const useAppointments = (enabled = true) => useQuery({ queryKey: ['admin', 'appointments'], queryFn: adminApi.appointments, enabled })
+export const useAdminBudget = (enabled = true) => useQuery({ queryKey: ['admin', 'budget'], queryFn: adminApi.budget, enabled })
+export const useStaff = () => useQuery({ queryKey: ['admin', 'staff'], queryFn: adminApi.staff })
 export const useAdminRealisations = () => useQuery({ queryKey: ['admin', 'realisations'], queryFn: adminApi.realisations })
 export const useAdminJobs = () => useQuery({ queryKey: ['admin', 'jobs'], queryFn: adminApi.jobs })
 export const useAdminSlots = () => useQuery({ queryKey: ['admin', 'slots'], queryFn: adminApi.slots })
 export const useAdminConsultation = () => useQuery({ queryKey: ['admin', 'consultation'], queryFn: adminApi.consultation })
+export const useAdminVoiceJournals = () => useQuery({ queryKey: ['admin', 'voiceJournals'], queryFn: api.voiceJournals })
+export const useRoleMatrix = () =>
+  useQuery({
+    queryKey: ['admin', 'roles'],
+    queryFn: () => http<{ modules: Module[]; roles: Record<string, AccessMap> }>('GET', '/api/auth/roles'),
+    staleTime: Infinity,
+  })
 export const useAudit = () => useQuery({ queryKey: ['admin', 'audit'], queryFn: adminApi.audit })

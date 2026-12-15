@@ -193,7 +193,7 @@
       "quartiers": "quartiers",
       "people": "habitants",
       "more": "Voir Ouakam en chiffres",
-      "note": "Version de démonstration : chiffres calculés sur des données fictives.",
+      "note": "Chiffres calculés à partir des chantiers et des quartiers renseignés par la mairie.",
       "done": "chantiers terminés"
     },
     "news": {
@@ -265,7 +265,7 @@
       "sante": "Structures de santé",
       "santeShort": "santé"
     },
-    "source": "Chiffres provisoires, à confirmer par la mairie."
+    "source": "Population : estimation de la mairie. Écoles et structures de santé : équipements recensés sur la carte ci-dessus."
   },
   "report": {
     "title": "Signaler un problème",
@@ -327,7 +327,9 @@
     "receipt": "Récépissé",
     "receiptType": "Objet",
     "receiptDate": "Envoyé le",
-    "receiptDelay": "Votre demande est transmise au service concerné. Vous recevez un SMS à chaque étape du traitement."
+    "receiptDelay": "Votre demande est transmise au service concerné. Vous recevez un SMS à chaque étape du traitement.",
+    "fileUnsupported": "Format de photo non reconnu. Prenez la photo avec l’appareil du téléphone, ou choisissez une image JPEG ou PNG.",
+    "fileTooLarge": "La photo ou le message vocal est trop lourd. Raccourcissez l’enregistrement ou changez de photo."
   },
   "track": {
     "title": "Suivi d’une demande",

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import {
   BriefcaseBusiness,
   Building2,
+  Eye,
   CalendarClock,
   CalendarDays,
   ChevronRight,
@@ -11,70 +12,110 @@ import {
   HardHat,
   History,
   LayoutDashboard,
+  Lock,
   LogOut,
   MapPin,
+  Map,
   Megaphone,
   Menu,
   MessageSquareWarning,
   PiggyBank,
+  Radio,
   ShieldCheck,
+  Store,
   Vote,
   X,
 } from 'lucide-react'
 import { useAdminReports, useAppointments } from '@/data/queries'
-import { getSession, signOut } from '@/lib/staffAuth'
+import { checkSession, getSession, signOut, type StaffSession } from '@/lib/staffAuth'
+import { AccessContext, type AccessMap, type Module } from '@/lib/permissions'
+import { UNAUTHENTICATED_EVENT } from '@/data/http'
+import { useQueryClient } from '@tanstack/react-query'
 import { cn, Skeleton } from '@/components/ui'
 import { EASE } from '@/components/motion'
 import { reportState } from './shared'
 import StaffLogin from './StaffLogin'
 
-type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean; count?: 'reports' | 'appointments' }
+/** module : droit nécessaire pour voir la page (aucun pour le tableau de bord). */
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean; count?: 'reports' | 'appointments'; module?: Module }
 const NAV: { group?: string; items: NavItem[] }[] = [
   { items: [{ to: '/admin', end: true, label: 'Tableau de bord', icon: LayoutDashboard }] },
   {
     group: 'Demandes',
     items: [
-      { to: '/admin/signalements', label: 'Signalements', icon: MessageSquareWarning, count: 'reports' },
-      { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarClock, count: 'appointments' },
-      { to: '/admin/agenda', label: 'Agenda du maire', icon: CalendarDays },
+      { to: '/admin/signalements', label: 'Signalements', icon: MessageSquareWarning, count: 'reports', module: 'reports' },
+      { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarClock, count: 'appointments', module: 'appointments' },
+      { to: '/admin/agenda', label: 'Agenda du maire', icon: CalendarDays, module: 'agenda' },
     ],
   },
   {
     group: 'Participation',
     items: [
-      { to: '/admin/budget', label: 'Budget participatif', icon: PiggyBank },
-      { to: '/admin/consultation', label: 'Consultation', icon: Vote },
+      { to: '/admin/budget', label: 'Budget participatif', icon: PiggyBank, module: 'participation' },
+      { to: '/admin/consultation', label: 'Consultation', icon: Vote, module: 'participation' },
     ],
   },
   {
     group: 'Contenus',
     items: [
-      { to: '/admin/actualites', label: 'Actualités', icon: Megaphone },
-      { to: '/admin/chantiers', label: 'Chantiers', icon: HardHat },
-      { to: '/admin/emploi', label: 'Emploi et formations', icon: BriefcaseBusiness },
+      { to: '/admin/actualites', label: 'Actualités', icon: Megaphone, module: 'contents' },
+      { to: '/admin/chantiers', label: 'Chantiers', icon: HardHat, module: 'contents' },
+      { to: '/admin/journal-vocal', label: 'Journal vocal', icon: Radio, module: 'contents' },
+      { to: '/admin/emploi', label: 'Emploi et formations', icon: BriefcaseBusiness, module: 'contents' },
+      { to: '/admin/artisans', label: 'Annuaire des artisans', icon: Store, module: 'contents' },
+      { to: '/admin/equipements', label: 'Carte et équipements', icon: Map, module: 'contents' },
     ],
   },
   {
     group: 'Administration',
     items: [
-      { to: '/admin/agents', label: 'Agents et accès', icon: ShieldCheck },
-      { to: '/admin/quartiers', label: 'Quartiers', icon: MapPin },
-      { to: '/admin/journal', label: 'Journal d’activité', icon: History },
+      { to: '/admin/agents', label: 'Agents et accès', icon: ShieldCheck, module: 'admin' },
+      { to: '/admin/quartiers', label: 'Quartiers', icon: MapPin, module: 'admin' },
+      { to: '/admin/journal', label: 'Journal d’activité', icon: History, module: 'admin' },
     ],
   },
 ]
 
 /** Garde d'accès : sans session, on affiche la connexion. */
 export default function AdminRoot() {
-  const [session, setSession] = useState(getSession)
-  if (!session) return <StaffLogin space="admin" onSignedIn={() => setSession(getSession())} />
-  return <AdminShell name={session.name} role={session.role} onSignOut={() => { signOut(); setSession(null) }} />
+  // On vérifie la session auprès du serveur au chargement (le cookie peut avoir expiré).
+  const [session, setSession] = useState<StaffSession | null | undefined>(undefined)
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    void checkSession().then(setSession)
+    const expired = () => setSession(null)
+    window.addEventListener(UNAUTHENTICATED_EVENT, expired)
+    return () => window.removeEventListener(UNAUTHENTICATED_EVENT, expired)
+  }, [])
+  if (session === undefined) return <div className="grid min-h-dvh place-items-center bg-[#f5f6f8]"><Skeleton className="h-10 w-48" /></div>
+  if (!session) return <StaffLogin space="admin" onSignedIn={() => { queryClient.removeQueries({ queryKey: ['admin'] }); setSession(getSession()) }} />
+  return (
+    <AccessContext.Provider value={session.access}>
+      <AdminShell
+        name={session.name}
+        role={session.role}
+        access={session.access}
+        onSignOut={() => {
+          void signOut()
+          // Rien de l'espace mairie ne reste en mémoire après déconnexion.
+          queryClient.removeQueries({ queryKey: ['admin'] })
+          setSession(null)
+        }}
+      />
+    </AccessContext.Provider>
+  )
 }
 
-function AdminShell({ name, role, onSignOut }: { name: string; role: string; onSignOut: () => void }) {
+/** Menu réduit aux pages que le rôle peut ouvrir. */
+const navFor = (access: AccessMap) =>
+  NAV.map(({ group, items }) => ({ group, items: items.filter((i) => !i.module || access[i.module] !== 'none') })).filter((g) => g.items.length > 0)
+
+function AdminShell({ name, role, access, onSignOut }: { name: string; role: string; access: AccessMap; onSignOut: () => void }) {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const currentPage = NAV.flatMap(({ items }) => items).find((item) => item.to === pathname)?.label ?? 'Espace mairie'
+  const current = NAV.flatMap(({ items }) => items).find((item) => item.to === pathname)
+  const currentPage = current?.label ?? 'Espace mairie'
+  const level = current?.module ? access[current.module] : 'full'
   useEffect(() => setOpen(false), [pathname])
   useEffect(() => {
     document.title = 'Espace mairie · Allô Ouakam'
@@ -92,7 +133,7 @@ function AdminShell({ name, role, onSignOut }: { name: string; role: string; onS
 
       {/* Colonne fixe (ordinateur) */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-white/5 bg-night text-white lg:flex">
-        <Sidebar name={name} role={role} onSignOut={onSignOut} />
+        <Sidebar name={name} role={role} access={access} onSignOut={onSignOut} />
       </aside>
 
       {/* Tiroir (mobile) */}
@@ -110,7 +151,7 @@ function AdminShell({ name, role, onSignOut }: { name: string; role: string; onS
               <button type="button" onClick={() => setOpen(false)} className="absolute top-3 right-3 grid size-10 place-items-center rounded-full hover:bg-white/10" aria-label="Fermer le menu">
                 <X className="size-5" aria-hidden />
               </button>
-              <Sidebar name={name} role={role} onSignOut={onSignOut} />
+              <Sidebar name={name} role={role} access={access} onSignOut={onSignOut} />
             </motion.aside>
           </>
         )}
@@ -125,14 +166,33 @@ function AdminShell({ name, role, onSignOut }: { name: string; role: string; onS
               <ChevronRight className="size-4 shrink-0 text-ink-soft/60" aria-hidden />
               <span className="truncate font-semibold text-ink">{currentPage}</span>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft ring-1 ring-line/80">
-              <span className="size-2 rounded-full bg-warning" aria-hidden />
-              Mode démo
-            </span>
           </header>
           <Suspense fallback={<Skeleton className="h-96 rounded-card" />}>
             <motion.div key={pathname} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}>
-              <Outlet />
+              {level === 'none' ? (
+                <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-card bg-white p-8 text-center ring-1 ring-line">
+                  <span className="grid size-12 place-items-center rounded-full bg-surface-alt text-ink-soft">
+                    <Lock className="size-5" aria-hidden />
+                  </span>
+                  <h1 className="font-display text-lg font-bold">Accès réservé</h1>
+                  <p className="text-sm leading-6 text-ink-soft">
+                    Votre rôle ({role}) ne donne pas accès à cette page. Demandez à un administrateur si vous en avez besoin.
+                  </p>
+                  <Link to="/admin" className="text-sm font-semibold text-primary hover:underline">
+                    Retour au tableau de bord
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  {level === 'read' && (
+                    <p role="note" className="mb-4 flex items-center gap-2 rounded-xl border border-info/15 bg-info/5 px-4 py-2.5 text-sm text-ink">
+                      <Eye className="size-4 shrink-0 text-info" aria-hidden />
+                      Consultation seulement : votre rôle ({role}) ne permet pas de modifier cette page.
+                    </p>
+                  )}
+                  <Outlet />
+                </>
+              )}
             </motion.div>
           </Suspense>
         </div>
@@ -153,10 +213,10 @@ function Brand() {
   )
 }
 
-function Sidebar({ name, role, onSignOut }: { name: string; role: string; onSignOut: () => void }) {
+function Sidebar({ name, role, access, onSignOut }: { name: string; role: string; access: AccessMap; onSignOut: () => void }) {
   const navigate = useNavigate()
-  const reports = useAdminReports()
-  const appts = useAppointments()
+  const reports = useAdminReports(access.reports !== 'none')
+  const appts = useAppointments(access.appointments !== 'none')
   const counts = {
     reports: reports.data?.filter((r) => reportState(r) === 'todo').length ?? 0,
     appointments: appts.data?.filter((a) => a.status === 'pending').length ?? 0,
@@ -167,7 +227,7 @@ function Sidebar({ name, role, onSignOut }: { name: string; role: string; onSign
         <Brand />
       </div>
       <nav aria-label="Espace mairie" data-lenis-prevent className="no-scrollbar mt-7 flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-y-contain">
-        {NAV.map(({ group, items }) => (
+        {navFor(access).map(({ group, items }) => (
           <div key={group ?? 'main'} className="flex flex-col gap-1">
             {group && <p className="px-3 pb-1 text-[0.625rem] font-bold tracking-[0.12em] text-white/40 uppercase">{group}</p>}
         {items.map(({ to, end, label, icon: Icon, count }) => (

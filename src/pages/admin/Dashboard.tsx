@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowRightLeft, CalendarClock, Camera, CircleCheck, Inbox, MapPin, Mic, Minus, Timer, TrendingDown, TrendingUp } from 'lucide-react'
+import { useAccess } from '@/lib/permissions'
 import { useAdminBudget, useAdminReports, useAppointments, useQuartiers } from '@/data/queries'
 import type { ReportType } from '@/data/types'
 import { formatDate } from '@/lib/format'
@@ -13,11 +14,15 @@ const TYPES: ReportType[] = ['route', 'eclairage', 'dechets', 'eau', 'inondation
 
 export default function Dashboard() {
   const { t } = useTranslation()
-  const reports = useAdminReports()
-  const appts = useAppointments()
-  const budget = useAdminBudget()
+  const canSeeReports = useAccess('reports') !== 'none'
+  const reports = useAdminReports(canSeeReports)
+  const canSeeAppts = useAccess('appointments') !== 'none'
+  const canSeeBudget = useAccess('participation') !== 'none'
+  const appts = useAppointments(canSeeAppts)
+  const budget = useAdminBudget(canSeeBudget)
   const quartiers = useQuartiers()
 
+  if (!canSeeReports) return <AdminTitle title="Tableau de bord" intro="Choisissez une rubrique dans le menu." />
   if (reports.isError) return <ErrorState onRetry={() => void reports.refetch()} />
   if (reports.isPending) return <Skeleton className="h-96 rounded-card" />
 
@@ -92,7 +97,7 @@ export default function Dashboard() {
     { label: 'Au service', value: service.length, hint: 'Transmis, en cours de traitement', to: '/admin/signalements?etat=service', icon: ArrowRightLeft, tone: 'bg-info/10 text-info' },
     { label: 'Réglés sur 30 jours', value: done30.length, hint: `Délai moyen : ${avgDelay.toFixed(1).replace('.', ',')} j`, to: '/admin/signalements?etat=done', icon: CircleCheck, tone: 'bg-success/10 text-success', spark: trend.map((d) => d.resolved), color: '#1f5fad' },
     { label: 'Rendez-vous à confirmer', value: pendingAppts, hint: 'Demandes au cabinet du maire', to: '/admin/rendez-vous', icon: CalendarClock, tone: 'bg-warning/10 text-warning' },
-  ]
+  ].filter((tile) => canSeeAppts || tile.to !== '/admin/rendez-vous')
 
   const quality = [
     { label: 'Prise en charge', value: `${avgFwd.toFixed(1).replace('.', ',')} h`, hint: 'Délai moyen avant transmission au service', ratio: Math.max(0.05, 1 - avgFwd / 24), icon: Timer },
@@ -252,11 +257,13 @@ export default function Dashboard() {
               <p className="text-sm text-ink-soft">Aucun signalement ouvert.</p>
             )}
           </section>
-          <section aria-labelledby="by-q" className="rounded-2xl bg-white p-4 ring-1 ring-line/80 shadow-sm sm:p-5">
-            <h2 id="by-q" className="font-display text-base font-bold">Votes du budget participatif</h2>
-            <p className="mb-5 mt-1 text-xs text-ink-soft">Nombre de votes par quartier</p>
-            {budget.isPending ? <Skeleton className="h-40" /> : <HBars rows={votesByQuartier} unit="votes" label="Votes par quartier" />}
-          </section>
+          {canSeeBudget && (
+            <section aria-labelledby="by-q" className="rounded-2xl bg-white p-4 ring-1 ring-line/80 shadow-sm sm:p-5">
+              <h2 id="by-q" className="font-display text-base font-bold">Votes du budget participatif</h2>
+              <p className="mb-5 mt-1 text-xs text-ink-soft">Nombre de votes par quartier</p>
+              {budget.isPending ? <Skeleton className="h-40" /> : <HBars rows={votesByQuartier} unit="votes" label="Votes par quartier" />}
+            </section>
+          )}
         </div>
       </div>
     </div>

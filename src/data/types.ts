@@ -9,11 +9,13 @@ export type StaffRole =
   | 'Communication'
   | 'Administrateur'
 
-export interface StaffAccountDraft {
+/** Compte d'agent de l'espace mairie (le mot de passe ne quitte jamais le serveur). */
+export interface StaffAccount {
   id: string
   name: string
   phone: string
   role: StaffRole
+  active: boolean
   createdAt: string
 }
 
@@ -25,6 +27,8 @@ export interface Quartier {
   chiefName?: string
   lat?: number
   lng?: number
+  /** Nombre d'habitants (estimation de la mairie). */
+  population?: number
 }
 
 export interface QuartierInput {
@@ -32,6 +36,14 @@ export interface QuartierInput {
   chiefName: string
   lat?: number
   lng?: number
+  population?: number
+}
+
+/** Population saisie par la mairie ; écoles et structures de santé comptées sur la carte des équipements. */
+export interface QuartierStats {
+  population: number
+  ecoles: number
+  sante: number
 }
 
 export interface QuartierImportResult {
@@ -55,16 +67,6 @@ export interface Realisation {
   photoBefore?: string
   lat?: number
   lng?: number
-}
-
-export interface KeyFigure {
-  id: string
-  value: number
-  suffix?: string
-  /** Texte affiché à la place du nombre (ex. « 2024–2026 »). */
-  text?: string
-  icon: 'users' | 'check' | 'calendar' | 'reports'
-  label: Localized
 }
 
 export type ReportType =
@@ -94,6 +96,9 @@ export interface Report {
   quartierId?: string
   service?: string
   agentNote?: string
+  /** Pièces jointes, lisibles dans l'espace mairie seulement. */
+  photoUrl?: string
+  voiceUrl?: string
 }
 
 export type AppointmentStatus = 'pending' | 'confirmed' | 'declined'
@@ -162,6 +167,8 @@ export interface Facility {
   id: string
   kind: 'ecole' | 'sante' | 'marche' | 'chantier'
   name: string
+  /** Quartier de rattachement : sert aux statistiques par quartier. */
+  quartierId?: string
   lat: number
   lng: number
 }
@@ -184,4 +191,5 @@ export interface VoiceJournal {
   title: Localized
   durationSec: number
   audioUrl?: string
+  publishedAt?: string
 }

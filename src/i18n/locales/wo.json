@@ -173,7 +173,9 @@
     "photoHint": "(walla jël ab nataal)",
     "location": "Fi nga nekk",
     "locationDefault": "Ouakam",
-    "locationFound": "Fi nga nekk ci GPS yokk nañu ko"
+    "locationFound": "Fi nga nekk ci GPS yokk nañu ko",
+    "fileUnsupported": "Nataal bi xamuñu ko. Jëlal nataal bi ak kamera telefon bi, walla tànn nataal JPEG walla PNG.",
+    "fileTooLarge": "Nataal bi walla kàddu gi dafa diis lool. Gàttal kàddu gi walla soppi nataal bi."
   },
   "track": {
     "title": "Toppal ab laaj",

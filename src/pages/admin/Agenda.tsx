@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useCanEdit } from '@/lib/permissions'
 import { Lock } from 'lucide-react'
 import { adminApi } from '@/data/api'
 import { useAdminSlots } from '@/data/queries'
@@ -12,6 +13,7 @@ const HATCH = 'bg-[repeating-linear-gradient(135deg,var(--color-line)_0_4px,whit
 export default function Agenda() {
   const { data, isPending, isError, refetch } = useAdminSlots()
   const qc = useQueryClient()
+  const canEdit = useCanEdit('agenda')
   const toggle = useMutation({ mutationFn: adminApi.toggleSlot, onSuccess: () => void qc.invalidateQueries() })
 
   const days = new Map<string, NonNullable<typeof data>>()
@@ -56,7 +58,7 @@ export default function Agenda() {
                     <li key={s.id}>
                       <button
                         type="button"
-                        disabled={off || toggle.isPending}
+                        disabled={off || toggle.isPending || !canEdit}
                         aria-busy={toggle.isPending || undefined}
                         onClick={() => toggle.mutate(s.id)}
                         aria-pressed={s.blocked}

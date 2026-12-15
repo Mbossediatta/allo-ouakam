@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useCanEdit } from '@/lib/permissions'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -37,14 +38,17 @@ export default function JobsAdmin() {
   const [adding, setAdding] = useState(false)
   const refresh = () => void qc.invalidateQueries()
   const remove = useMutation({ mutationFn: adminApi.removeJob, onSuccess: refresh })
+  const canEdit = useCanEdit('contents')
   const today = new Date().toISOString().slice(0, 10)
 
   return (
     <div className="flex flex-col gap-4">
       <AdminTitle title="Emploi et formations" intro="Offres d’emploi, stages et formations affichés aux habitants.">
-        <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
-          Nouvelle offre
-        </Button>
+        {canEdit && (
+          <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
+            Nouvelle offre
+          </Button>
+        )}
       </AdminTitle>
       <MutationFeedback error={remove.error} success={remove.isSuccess ? 'Offre retirée.' : undefined} />
 
@@ -71,6 +75,7 @@ export default function JobsAdmin() {
                   {expired ? 'Expirée le ' : 'Jusqu’au '}
                   {formatDate(j.deadline, 'fr', { day: 'numeric', month: 'short' })}
                 </span>
+                {canEdit && (
                 <button
                   type="button"
                   disabled={remove.isPending}
@@ -81,6 +86,7 @@ export default function JobsAdmin() {
                 >
                   <Trash2 className="size-4" aria-hidden />
                 </button>
+                )}
               </li>
             )
           })}

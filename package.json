@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "dev:server": "npm --prefix server run dev",
+    "test:server": "npm --prefix server test"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

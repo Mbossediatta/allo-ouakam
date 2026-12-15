@@ -59,7 +59,8 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
   const open = officeState(now).kind === 'open'
   const shake = useAnimationControls()
   const [notice, setNotice] = useState(false)
-  const [denied, setDenied] = useState(false)
+  /** Raison du refus : identifiants, trop d'essais, serveur injoignable. */
+  const [denied, setDenied] = useState<false | 'credentials' | 'too-many' | 'offline'>(false)
   const [busy, setBusy] = useState(false)
   const [reveal, setReveal] = useState(false)
   const [caps, setCaps] = useState(false)
@@ -82,14 +83,24 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
   const submit = handleSubmit(async (v) => {
     setBusy(true)
     setDenied(false)
-    await new Promise((r) => setTimeout(r, 650))
-    setBusy(false)
     if (isAdmin && onSignedIn) {
-      if (signIn(v.identifier, v.password)) return onSignedIn()
-      setDenied(true)
+      let session: Awaited<ReturnType<typeof signIn>> = null
+      let reason: 'credentials' | 'too-many' | 'offline' = 'credentials'
+      try {
+        ;[session] = await Promise.all([signIn(v.identifier, v.password), new Promise((r) => setTimeout(r, 400))])
+      } catch (e) {
+        reason = (e as { status?: number }).status === 429 ? 'too-many' : 'offline'
+      }
+      setBusy(false)
+      if (session) return onSignedIn()
+      setDenied(reason)
       void shake.start({ x: [0, -10, 10, -6, 6, 0], transition: { duration: 0.4 } })
       setFocus('password')
-    } else setNotice(true)
+    } else {
+      await new Promise((r) => setTimeout(r, 650))
+      setBusy(false)
+      setNotice(true)
+    }
   })
 
   const fillDemo = () => {
@@ -204,8 +215,8 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
                   autoComplete="username"
                   inputMode={isAdmin ? 'tel' : 'email'}
                   placeholder={isAdmin ? '77 123 45 67' : 'prenom.nom@mairie-ouakam.sn'}
-                  className={cn(field, errors.identifier || denied ? 'border-primary' : 'border-line')}
-                  aria-invalid={!!errors.identifier || denied || undefined}
+                  className={cn(field, errors.identifier || denied === 'credentials' ? 'border-primary' : 'border-line')}
+                  aria-invalid={!!errors.identifier || denied === 'credentials' || undefined}
                   {...register('identifier')}
                 />
               </div>
@@ -225,8 +236,8 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
                   id="password"
                   type={reveal ? 'text' : 'password'}
                   autoComplete="current-password"
-                  className={cn(field, 'pr-12', errors.password || denied ? 'border-primary' : 'border-line')}
-                  aria-invalid={!!errors.password || denied || undefined}
+                  className={cn(field, 'pr-12', errors.password || denied === 'credentials' ? 'border-primary' : 'border-line')}
+                  aria-invalid={!!errors.password || denied === 'credentials' || undefined}
                   onKeyUp={onCaps}
                   onKeyDown={onCaps}
                   {...register('password')}
@@ -253,7 +264,11 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
                 className="flex items-start gap-2 rounded-control bg-primary-soft px-3 py-2.5 text-sm font-medium text-primary-dark"
               >
                 <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-                Identifiant ou mot de passe incorrect. Vérifiez et réessayez.
+                {denied === 'too-many'
+                  ? 'Trop d’essais. Patientez un quart d’heure avant de réessayer.'
+                  : denied === 'offline'
+                    ? 'Le serveur de la mairie ne répond pas. Vérifiez la connexion, puis réessayez.'
+                    : 'Identifiant ou mot de passe incorrect. Vérifiez et réessayez.'}
               </motion.p>
             )}
             {notice && (
@@ -281,10 +296,11 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
             </button>
           </motion.form>
 
-          {isAdmin && (
+          {/* Compte de développement : jamais affiché dans la version mise en ligne. */}
+          {isAdmin && import.meta.env.DEV && (
             <div className="mt-8 flex items-center gap-4 rounded-card border border-dashed border-sand-dark bg-sand/60 p-4">
               <div className="min-w-0 flex-1 text-sm">
-                <p className="font-semibold">Compte de démonstration</p>
+                <p className="font-semibold">Compte de développement</p>
                 <p className="mt-0.5 truncate font-mono text-xs text-ink-soft">{DEMO_ACCOUNT.identifier}</p>
                 <p className="font-mono text-xs text-ink-soft">{DEMO_ACCOUNT.password}</p>
               </div>

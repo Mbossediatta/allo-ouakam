@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useCanEdit } from '@/lib/permissions'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Camera, ChevronRight, MapPin, Mic, Phone, Search, UserRound, X } from 'lucide-react'
+import { fileUrl } from '@/data/http'
 import { adminApi } from '@/data/api'
 import { useAdminReports, useQuartiers } from '@/data/queries'
 import type { Quartier, Report, ReportType } from '@/data/types'
@@ -176,6 +178,7 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
   const [service, setService] = useState<string>(r.service ?? DEFAULT_SERVICE[r.type])
   const [note, setNote] = useState('')
   const done = () => void qc.invalidateQueries()
+  const canEdit = useCanEdit('reports')
   const forward = useMutation({ mutationFn: () => adminApi.forward(r.trackingId, service), onSuccess: done })
   const resolve = useMutation({ mutationFn: () => adminApi.resolve(r.trackingId, note), onSuccess: done })
   const reopen = useMutation({ mutationFn: () => adminApi.reopen(r.trackingId), onSuccess: done })
@@ -213,7 +216,17 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
           <section>
             <h3 className="eyebrow mb-1.5">Message de l’habitant</h3>
-            <p className="rounded-control bg-surface-alt p-3 text-sm">{r.message || 'Aucun texte, message vocal uniquement.'}</p>
+            <p className="rounded-control bg-surface-alt p-3 text-sm">{r.message || 'Aucun texte écrit.'}</p>
+            {r.photoUrl && (
+              <a href={fileUrl(r.photoUrl)} target="_blank" rel="noopener noreferrer" className="mt-2 block overflow-hidden rounded-control ring-1 ring-line" title="Ouvrir la photo en grand">
+                <img src={fileUrl(r.photoUrl)} alt="Photo jointe par l’habitant" loading="lazy" className="max-h-72 w-full bg-surface-alt object-contain" />
+              </a>
+            )}
+            {r.voiceUrl && (
+              <audio controls preload="metadata" src={fileUrl(r.voiceUrl)} className="mt-2 w-full">
+                <a href={fileUrl(r.voiceUrl)}>Écouter le message vocal</a>
+              </audio>
+            )}
             <div className="mt-2 flex flex-wrap gap-2 text-xs text-ink-soft">
               {r.hasPhoto && <span className="inline-flex items-center gap-1 rounded-full bg-surface-alt px-2 py-0.5"><Camera className="size-3.5" aria-hidden /> Photo jointe</span>}
               {r.hasVoice && <span className="inline-flex items-center gap-1 rounded-full bg-surface-alt px-2 py-0.5"><Mic className="size-3.5" aria-hidden /> Message vocal</span>}
@@ -283,7 +296,8 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
                     : undefined
             }
           />
-          {state === 'todo' && (
+          {!canEdit && <p className="text-sm text-ink-soft">Consultation seulement : le traitement est fait par les services habilités.</p>}
+          {canEdit && state === 'todo' && (
             <div className="flex flex-col gap-3">
               <label className="flex flex-col gap-1.5 text-sm font-medium">
                 Service à saisir
@@ -294,7 +308,7 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
               <Button onClick={() => forward.mutate()} loading={forward.isPending} className="w-full">Transmettre au service</Button>
             </div>
           )}
-          {state === 'service' && (
+          {canEdit && state === 'service' && (
             <div className="flex flex-col gap-3">
               <label className="flex flex-col gap-1.5 text-sm font-medium">
                 Note de clôture <span className="font-normal text-ink-soft">(facultatif, envoyée à l’habitant)</span>
@@ -303,7 +317,7 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
               <Button onClick={() => resolve.mutate()} loading={resolve.isPending} variant="whatsapp" className="w-full">Marquer comme réglé</Button>
             </div>
           )}
-          {state === 'done' && (
+          {canEdit && state === 'done' && (
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-ink-soft">Demande clôturée.</p>
               <Button variant="secondary" onClick={() => reopen.mutate()} loading={reopen.isPending} className="min-h-10">Rouvrir</Button>

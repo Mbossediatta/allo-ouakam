@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form'
+import { useCanEdit } from '@/lib/permissions'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -51,6 +52,7 @@ export default function NewsAdmin() {
     },
   })
   const unpublish = useMutation({ mutationFn: adminApi.unpublish, onSuccess: refresh })
+  const canEdit = useCanEdit('contents')
   const photo = watch('photo') as PhotoKey
   const bodyLen = watch('body')?.length ?? 0
 
@@ -58,8 +60,8 @@ export default function NewsAdmin() {
     <div className="flex flex-col gap-4">
       <AdminTitle title="Actualités" intro="Les communiqués publiés ici apparaissent aussitôt sur la page d’accueil du portail." />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-        <form noValidate onSubmit={handleSubmit((v) => publish.mutate(v))} className="flex flex-col gap-4 self-start rounded-card bg-white p-5 ring-1 ring-line">
+      <div className={canEdit ? 'grid gap-4 lg:grid-cols-[1fr_1.1fr]' : 'grid gap-4'}>
+        {canEdit && <form noValidate onSubmit={handleSubmit((v) => publish.mutate(v))} className="flex flex-col gap-4 self-start rounded-card bg-white p-5 ring-1 ring-line">
           <h2 className="font-display text-base font-bold">Nouveau communiqué</h2>
           <MutationFeedback error={publish.error} success={publish.isSuccess ? 'Communiqué publié sur la page d’accueil.' : undefined} />
           <TextField label="Titre" placeholder="Ex. : Coupure d’eau mardi matin" error={errors.title?.message} {...register('title')} />
@@ -75,7 +77,7 @@ export default function NewsAdmin() {
           <PlacePhoto photo={PHOTOS[photo]} className="h-32 rounded-control" />
           <p className="text-xs text-ink-soft">La traduction en wolof est à saisir par le service communication avant la mise en ligne réelle.</p>
           <Button type="submit" loading={publish.isPending} className="w-full">Publier</Button>
-        </form>
+        </form>}
 
         <section aria-labelledby="published" className="rounded-card bg-white ring-1 ring-line">
           <h2 id="published" className="border-b border-line px-4 py-3 font-display text-base font-bold">En ligne</h2>
@@ -88,6 +90,7 @@ export default function NewsAdmin() {
             <div className="p-4 empty:hidden">
               <MutationFeedback error={unpublish.error} success={unpublish.isSuccess ? 'Communiqué retiré de la page d’accueil.' : undefined} />
             </div>
+            {news.data.length === 0 && <p className="px-4 py-6 text-sm text-ink-soft">Aucun communiqué en ligne. Le premier publié apparaîtra ici et sur la page d’accueil.</p>}
             <ul className="divide-y divide-line">
               {news.data.map((n) => (
                 <li key={n.id} className="flex gap-3 px-4 py-3">
@@ -97,7 +100,7 @@ export default function NewsAdmin() {
                     <p className="truncate font-semibold">{n.title.fr}</p>
                     <p className="line-clamp-1 text-sm text-ink-soft">{n.body.fr}</p>
                   </div>
-                  {n.id.startsWith('pub-') && (
+                  {canEdit && (
                     <button
                       type="button"
                       disabled={unpublish.isPending}

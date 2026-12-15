@@ -122,18 +122,18 @@ export default function Signaler() {
     setStep(3)
   }
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = async (values: FormValues) => {
     const input = {
       type: type!,
       message: values.message.trim(),
-      hasPhoto: !!photo,
-      hasVoice: !!recorder.blob,
+      photo: photo ?? undefined,
+      voice: recorder.blob ?? undefined,
       position,
       phone: normalizePhone(values.phone),
       relayFor: relayMode ? values.relayFor : undefined,
     }
     if (!navigator.onLine) {
-      offlineQueue.add(input)
+      await offlineQueue.add(input)
       setQueued(true)
       return
     }
@@ -348,7 +348,12 @@ export default function Signaler() {
               />
               {mutation.isError && (
                 <p role="alert" className="text-sm font-medium text-primary">
-                  {t('states.errorText')}
+                  {(() => {
+                    const code = mutation.error && 'code' in mutation.error ? mutation.error.code : ''
+                    if (code === 'unsupported-file') return t('report.fileUnsupported')
+                    if (code === 'file-too-large') return t('report.fileTooLarge')
+                    return t('states.errorText')
+                  })()}
                 </p>
               )}
               <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-between">

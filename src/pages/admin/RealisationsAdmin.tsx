@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useCanEdit } from '@/lib/permissions'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -10,7 +11,7 @@ import { adminApi } from '@/data/api'
 import { useAdminRealisations, useQuartiers } from '@/data/queries'
 import type { ProjectStatus, Realisation } from '@/data/types'
 import { formatDate, formatFCFAShort } from '@/lib/format'
-import { Button, ErrorState, SelectField, Skeleton, TextArea, TextField, cn } from '@/components/ui'
+import { Button, EmptyState, ErrorState, SelectField, Skeleton, TextArea, TextField, cn } from '@/components/ui'
 import { AdminTitle, MutationFeedback } from './shared'
 import { SlidePanel } from './SlidePanel'
 
@@ -45,6 +46,7 @@ export default function RealisationsAdmin() {
   const refresh = () => void qc.invalidateQueries()
   const setStatus = useMutation({ mutationFn: (v: { id: string; status: ProjectStatus }) => adminApi.setRealisationStatus(v.id, v.status), onSuccess: refresh })
   const remove = useMutation({ mutationFn: adminApi.removeRealisation, onSuccess: refresh })
+  const canEdit = useCanEdit('contents')
   const total = data?.reduce((s, r) => s + (r.cost ?? 0), 0) ?? 0
 
   return (
@@ -53,9 +55,11 @@ export default function RealisationsAdmin() {
         title="Chantiers et réalisations"
         intro={data ? `${data.length} chantiers publiés · ${formatFCFAShort(total, 'fr')} engagés (montants internes, non publiés).` : undefined}
       >
-        <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
-          Nouveau chantier
-        </Button>
+        {canEdit && (
+          <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
+            Nouveau chantier
+          </Button>
+        )}
       </AdminTitle>
       <MutationFeedback error={setStatus.error ?? remove.error} />
 
@@ -63,6 +67,8 @@ export default function RealisationsAdmin() {
         <ErrorState onRetry={() => void refetch()} />
       ) : isPending ? (
         <Skeleton className="h-80 rounded-card" />
+      ) : data.length === 0 ? (
+        <EmptyState title="Aucun chantier publié" text="Ajoutez un premier chantier avec le bouton « Nouveau chantier »." />
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.map((r) => (
@@ -95,7 +101,7 @@ export default function RealisationsAdmin() {
                   <span className="sr-only">Statut de « {r.title.fr} »</span>
                   <select
                     value={r.status}
-                    disabled={setStatus.isPending}
+                    disabled={setStatus.isPending || !canEdit}
                     onChange={(e) => setStatus.mutate({ id: r.id, status: e.target.value as ProjectStatus })}
                     aria-busy={setStatus.isPending || undefined}
                     className={cn('h-9 rounded-full border border-line bg-white px-3 text-sm font-semibold', STATUS_STYLE[r.status])}
@@ -107,7 +113,7 @@ export default function RealisationsAdmin() {
                     ))}
                   </select>
                 </label>
-                {r.id.startsWith('real-') && (
+                {canEdit && (
                   <button
                     type="button"
                     disabled={remove.isPending}

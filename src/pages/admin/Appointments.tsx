@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useCanEdit } from '@/lib/permissions'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, Check, Phone, X } from 'lucide-react'
 import { adminApi } from '@/data/api'
@@ -20,6 +21,7 @@ export default function Appointments() {
   const { data, isPending, isError, refetch } = useAppointments()
   const qc = useQueryClient()
   const [filter, setFilter] = useState<AppointmentStatus | 'all'>('pending')
+  const canEdit = useCanEdit('appointments')
   const set = useMutation({
     mutationFn: ({ ref, status }: { ref: string; status: AppointmentStatus }) => adminApi.setAppointment(ref, status),
     onSuccess: () => void qc.invalidateQueries(),
@@ -84,7 +86,7 @@ export default function Appointments() {
                 <p className="flex-1 text-sm">{a.subject}</p>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                   <span className="text-xs text-ink-soft">{a.reference} · demandé {ago(a.createdAt)}</span>
-                  {a.status === 'pending' && (
+                  {canEdit && a.status === 'pending' && (
                     <div className="flex gap-2">
                       <Button
                         variant="ghost"
