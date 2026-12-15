@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { Db } from '../db.js'
 import { audit, requireStaff } from '../auth.js'
 import { day, iso, localized, parse, today } from '../validation.js'
+import { FILE_URL } from '../files.js'
 
 type Loc = { fr: string; wo: string }
 
@@ -65,7 +66,8 @@ const announcementInput = z.object({
   title: localized(120),
   body: localized(240),
   tag: localized(40).optional(),
-  photo: z.string().max(60).optional(),
+  /** Une photo intégrée au site (clé de PHOTOS) ou une photo envoyée par la mairie. */
+  photo: z.union([z.string().regex(/^[a-zA-Z]{1,40}$/), z.string().regex(FILE_URL)]).optional(),
   audioUrl: z.url().max(500).optional(),
 })
 const realisationInput = z.object({

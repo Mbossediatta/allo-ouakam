@@ -175,8 +175,8 @@ export interface Facility {
 
 export interface Announcement {
   id: string
-  /** Photo d'illustration (voir data/photos.ts). */
-  photo?: import('./photos').PhotoKey
+  /** Photo intégrée au site (clé de data/photos.ts) ou photo envoyée par la mairie (/api/files/…). */
+  photo?: string
   /** Rubrique affichée au-dessus du titre. */
   tag?: Localized
   title: Localized

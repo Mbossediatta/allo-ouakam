@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Share2 } from 'lucide-react'
-import { BeforeAfter, ButtonLink, EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from '@/components/ui'
+import { BeforeAfter, ButtonLink, EmptyState, ErrorState, PageHeader, Photo, Skeleton, StatusBadge } from '@/components/ui'
 import { useQuartiers, useRealisation } from '@/data/queries'
 import { useLang } from '@/hooks/useLang'
 import { formatDate } from '@/lib/format'
@@ -47,7 +47,12 @@ export default function RealisationDetail() {
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-6">
-          <BeforeAfter category={r.category} title={l(r.title)} before={r.photoBefore} after={r.photo} />
+          {/* Avant / après seulement avec deux vraies photos : jamais une illustration présentée comme « avant ». */}
+          {r.photo && r.photoBefore ? (
+            <BeforeAfter category={r.category} title={l(r.title)} before={r.photoBefore} after={r.photo} />
+          ) : (
+            <Photo category={r.category} src={r.photo} alt={l(r.title)} className="rounded-card" />
+          )}
           <p className="text-lg">{l(r.summary)}</p>
         </div>
 

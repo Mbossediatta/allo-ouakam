@@ -1,17 +1,19 @@
+import { useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useCanEdit } from '@/lib/permissions'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
+import { ImagePlus, Trash2 } from 'lucide-react'
+import { shrinkPhoto } from '@/lib/image'
 import { adminApi } from '@/data/api'
 import { useAnnouncements } from '@/data/queries'
 import { PHOTOS, type PhotoKey } from '@/data/photos'
 import { formatDate } from '@/lib/format'
-import { Button, ErrorState, PlacePhoto, SelectField, Skeleton, TextArea, TextField } from '@/components/ui'
+import { Button, ErrorState, NewsPhoto, SelectField, Skeleton, TextArea, TextField } from '@/components/ui'
 import { AdminTitle, MutationFeedback } from './shared'
 
-const TAGS = ['Propreté', 'Participation', 'Emploi', 'Travaux', 'Santé', 'Événement']
+const TAGS = ['Mairie', 'Sport', 'Propreté', 'Participation', 'Emploi', 'Travaux', 'Santé', 'Événement']
 const PHOTO_LABEL: Record<PhotoKey, string> = {
   pirogues: 'Pirogues sur la plage',
   pecheurs: 'Pêcheurs en mer',
@@ -33,7 +35,7 @@ type Values = z.infer<typeof schema>
 export default function NewsAdmin() {
   const news = useAnnouncements()
   const qc = useQueryClient()
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<Values>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { title: '', body: '', tag: TAGS[0], photo: 'pirogues' },
   })
@@ -44,7 +46,7 @@ export default function NewsAdmin() {
         title: { fr: v.title, wo: v.title },
         body: { fr: v.body, wo: v.body },
         tag: { fr: v.tag, wo: v.tag },
-        photo: v.photo as PhotoKey,
+        photo: v.photo || undefined,
       }),
     onSuccess: () => {
       reset()
@@ -53,7 +55,12 @@ export default function NewsAdmin() {
   })
   const unpublish = useMutation({ mutationFn: adminApi.unpublish, onSuccess: refresh })
   const canEdit = useCanEdit('contents')
-  const photo = watch('photo') as PhotoKey
+  const photo = watch('photo')
+  const fileInput = useRef<HTMLInputElement>(null)
+  const upload = useMutation({
+    mutationFn: async (file: File) => adminApi.upload(await shrinkPhoto(file)),
+    onSuccess: (f) => setValue('photo', f.url),
+  })
   const bodyLen = watch('body')?.length ?? 0
 
   return (
@@ -71,10 +78,28 @@ export default function NewsAdmin() {
               {TAGS.map((t) => <option key={t}>{t}</option>)}
             </SelectField>
             <SelectField label="Photo" {...register('photo')}>
+              {photo.startsWith('/api/files/') && <option value={photo}>Photo envoyée</option>}
               {(Object.keys(PHOTOS) as PhotoKey[]).map((k) => <option key={k} value={k}>{PHOTO_LABEL[k]}</option>)}
+              <option value="">Sans photo</option>
             </SelectField>
           </div>
-          <PlacePhoto photo={PHOTOS[photo]} className="h-32 rounded-control" />
+          <NewsPhoto photo={photo} alt="Aperçu de la photo" className="h-32 rounded-control" />
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) upload.mutate(f)
+              e.target.value = ''
+            }}
+          />
+          <Button type="button" variant="secondary" loading={upload.isPending} onClick={() => fileInput.current?.click()}>
+            <ImagePlus className="size-4" aria-hidden /> Envoyer une photo de l’événement
+          </Button>
+          <MutationFeedback error={upload.error} />
           <p className="text-xs text-ink-soft">La traduction en wolof est à saisir par le service communication avant la mise en ligne réelle.</p>
           <Button type="submit" loading={publish.isPending} className="w-full">Publier</Button>
         </form>}
@@ -94,7 +119,7 @@ export default function NewsAdmin() {
             <ul className="divide-y divide-line">
               {news.data.map((n) => (
                 <li key={n.id} className="flex gap-3 px-4 py-3">
-                  {n.photo && <PlacePhoto photo={PHOTOS[n.photo]} className="h-14 w-20 shrink-0 rounded-lg [&_figcaption]:hidden" />}
+                  <NewsPhoto photo={n.photo} alt="" className="h-14 w-20 shrink-0 rounded-lg [&_figcaption]:hidden" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-primary uppercase">{n.tag?.fr} <span className="font-normal text-ink-soft normal-case">· {formatDate(n.date, 'fr', { day: 'numeric', month: 'long' })}</span></p>
                     <p className="truncate font-semibold">{n.title.fr}</p>

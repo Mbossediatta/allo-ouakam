@@ -26,7 +26,7 @@ import { NewsTicker } from '@/components/NewsTicker'
 import { RealisationCard } from '@/components/RealisationCard'
 import { SiteSearch } from '@/components/SiteSearch'
 import { CountUp, EASE, Reveal, StaggerItem, StaggerList } from '@/components/motion'
-import { ErrorState, PlacePhoto, Skeleton, VoicePill, cn } from '@/components/ui'
+import { ErrorState, NewsPhoto, PlacePhoto, Skeleton, VoicePill, cn } from '@/components/ui'
 import { useAnnouncements, useBudget, useMayorSlots, useQuartierStats, useQuartiers, useRealisations, useVoiceJournal } from '@/data/queries'
 import { fileUrl } from '@/data/http'
 import { PHOTOS, type PhotoKey } from '@/data/photos'
@@ -439,10 +439,10 @@ function News() {
             return (
               <StaggerItem key={n.id} className={cn(big && 'lg:col-span-2 lg:row-span-3')}>
                 <article className={cn('group relative flex h-full flex-col overflow-hidden rounded-card bg-white ring-1 ring-line transition-shadow duration-300 hover:shadow-float', !big && 'lg:flex-row')}>
-                  {n.photo && (
+                  {n.photo && (n.photo.startsWith('/api/files/') || PHOTOS[n.photo as PhotoKey]) && (
                     <div className={cn('overflow-hidden', big ? 'flex min-h-56 flex-1 flex-col' : 'lg:w-40 lg:shrink-0')}>
                       <div className={cn('h-full transition-transform duration-700 ease-out group-hover:scale-105', big && 'flex-1')}>
-                        <PlacePhoto photo={PHOTOS[n.photo]} className={big ? 'h-full min-h-56' : 'h-32 lg:h-full lg:min-h-32'} />
+                        <NewsPhoto photo={n.photo} alt={l(n.title)} className={big ? 'h-full min-h-56' : 'h-32 lg:h-full lg:min-h-32'} />
                       </div>
                     </div>
                   )}

@@ -84,6 +84,6 @@ export const CATEGORY_PHOTOS: Record<import('./types').Realisation['category'], 
   sante: make('Hôpital Principal de Dakar.jpg', 'Illustration : bâtiment de l’Hôpital Principal de Dakar', 'Benj90', 'CC BY-SA 4.0', 1280),
   eclairage: make('SL 5452.jpg', 'Illustration : lampadaire de rue au Sénégal', 'GuillaumeG', 'CC BY-SA 4.0', 1280),
   assainissement: make('Rue inondée à Hann Maristes.jpg', 'Illustration : rue inondée à Dakar pendant l’hivernage', 'Zythème', 'CC0', 1280),
-  sport: make('Dakar Arena, Senegal.jpg', 'Illustration : équipement sportif de la région de Dakar', 'Isabelle Lemelin', 'CC BY-SA 4.0', 1280),
+  sport: make('Terrain de foot à Ouakam (Dakar).jpg', 'Illustration : terrain de football à Ouakam', 'XDurang', 'CC BY-SA 4.0', 1280),
   marche: make('Le marché de Dakar (Sénégal) - btv1b10124381t.jpg', 'Illustration : le marché de Dakar', 'BnF / Gallica', 'Domaine public', 1280),
 }

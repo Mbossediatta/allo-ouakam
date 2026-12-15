@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CATEGORY_PHOTOS, type PhotoInfo } from '@/data/photos'
+import { CATEGORY_PHOTOS, PHOTOS, type PhotoInfo, type PhotoKey } from '@/data/photos'
+import { fileUrl } from '@/data/http'
 import type { Realisation } from '@/data/types'
 import { cn } from './cn'
 
@@ -22,7 +23,7 @@ export function Photo({
   className?: string
 }) {
   if (src)
-    return <img src={src} alt={alt} loading="lazy" decoding="async" className={cn('aspect-video w-full object-cover', className)} />
+    return <img src={fileUrl(src)} alt={alt} loading="lazy" decoding="async" className={cn('aspect-video w-full object-cover', className)} />
   return (
     <PlacePhoto
       photo={CATEGORY_PHOTOS[category]}
@@ -77,4 +78,20 @@ export function PlacePhoto({
       </figcaption>
     </figure>
   )
+}
+
+/**
+ * Photo d'une actualité : soit une photo intégrée au site (clé de PHOTOS, avec son crédit),
+ * soit une photo envoyée par la mairie (/api/files/…). Rien si la valeur est inconnue.
+ */
+export function NewsPhoto({ photo, alt, className }: { photo?: string; alt: string; className?: string }) {
+  if (!photo) return null
+  if (photo.startsWith('/api/files/'))
+    return (
+      <figure className={cn('relative overflow-hidden bg-[#E7E2DA]', className)}>
+        <img src={fileUrl(photo)} alt={alt} loading="lazy" decoding="async" className="size-full object-cover" />
+      </figure>
+    )
+  const known = PHOTOS[photo as PhotoKey]
+  return known ? <PlacePhoto photo={known} className={className} /> : null
 }

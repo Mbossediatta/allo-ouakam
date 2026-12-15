@@ -36,7 +36,7 @@ export const fileUrl = (id: string) => `/api/files/${id}`
 export const FILE_URL = /^\/api\/files\/[A-Za-z0-9_-]{24}$/
 
 export async function saveFile(
-  db: Db,
+  db: Pick<Db, 'query'>,
   dir: string,
   buf: Buffer,
   meta: { kind: FileKind; mime: string; public: boolean; staffId?: number },
