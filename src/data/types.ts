@@ -8,6 +8,7 @@ export type StaffRole =
   | 'Services techniques'
   | 'Communication'
   | 'Administrateur'
+  | 'Agent relais'
 
 /** Compte d'agent de l'espace mairie (le mot de passe ne quitte jamais le serveur). */
 export interface StaffAccount {
@@ -102,6 +103,22 @@ export interface Report {
   /** Pièces jointes, lisibles dans l'espace mairie seulement. */
   photoUrl?: string
   voiceUrl?: string
+  /** Agent relais : date à laquelle il a prévenu l'habitant de la résolution. */
+  relayNotifiedAt?: string
+}
+
+/** Tournée du jour de l'agent relais. */
+export interface RelayRound {
+  day: string
+  quartierId: string | null
+}
+
+/** Travail des agents relais, pour le maire. */
+export interface RelayStats {
+  forgottenAfterDays: number
+  totals: { residents: number; reports: number; resolved: number; avgDays: number | null; appointments: number }
+  quartiers: { quartierId: string; name: string; roundDays: number; lastRound: string | null; reports: number; resolved: number; avgDays: number | null }[]
+  agents: { id: string; name: string; active: boolean; reports: number; resolved: number; appointments: number; todayQuartierId: string | null }[]
 }
 
 export type AppointmentStatus = 'pending' | 'confirmed' | 'declined'

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { CircleCheck, HandHelping, WifiOff, X } from 'lucide-react'
 import { useOnline } from '@/hooks/useOnline'
 import { offlineQueue } from '@/lib/offlineQueue'
-import { usePrefs } from '@/lib/prefs'
+import { useRelayMode } from '@/lib/relay'
 
 /** Bandeau hors connexion + envoi automatique des signalements en attente. */
 export function OfflineBanner() {
@@ -43,13 +44,16 @@ export function OfflineBanner() {
 /** Rappel permanent du mode « saisie pour un habitant ». */
 export function RelayBanner() {
   const { t } = useTranslation()
-  const { relayMode, setRelayMode } = usePrefs()
+  const { relayMode, setRelayMode } = useRelayMode()
   if (!relayMode) return null
   return (
     <div className="bg-primary-soft">
       <p className="container-page flex items-center gap-3 py-2 text-sm font-medium text-primary-dark">
         <HandHelping className="size-5 shrink-0" aria-hidden />
         <span className="flex-1">{t('common.relayBanner')}</span>
+        <Link to="/admin" className="min-h-10 content-center rounded-control px-3 underline underline-offset-4">
+          {t('common.relayDashboard')}
+        </Link>
         <button type="button" onClick={() => setRelayMode(false)} className="min-h-10 rounded-control px-3 underline underline-offset-4">
           {t('common.relayExit')}
         </button>

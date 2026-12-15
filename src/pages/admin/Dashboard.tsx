@@ -2,6 +2,10 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowRightLeft, CalendarClock, Camera, CircleCheck, Inbox, MapPin, Mic, Minus, Timer, TrendingDown, TrendingUp } from 'lucide-react'
 import { useAccess } from '@/lib/permissions'
+import { RELAY_ROLE } from '@/lib/relay'
+import { getSession } from '@/lib/staffAuth'
+import RelayDashboard from './RelayDashboard'
+import RelayStats from './RelayStats'
 import { useAdminBudget, useAdminReports, useAppointments, useQuartiers } from '@/data/queries'
 import type { ReportType } from '@/data/types'
 import { formatDate } from '@/lib/format'
@@ -13,6 +17,12 @@ import { Meter, Ring, SegmentBar, Sparkline, TrendChart, type TrendPoint } from 
 const TYPES: ReportType[] = ['route', 'eclairage', 'dechets', 'eau', 'inondation', 'securite', 'bruit', 'autre']
 
 export default function Dashboard() {
+  // L'agent relais n'a que son propre tableau de bord : les signalements faits pour les habitants.
+  if (getSession()?.role === RELAY_ROLE) return <RelayDashboard />
+  return <StaffDashboard />
+}
+
+function StaffDashboard() {
   const { t } = useTranslation()
   const canSeeReports = useAccess('reports') !== 'none'
   const reports = useAdminReports(canSeeReports)
@@ -266,6 +276,8 @@ export default function Dashboard() {
           )}
         </div>
       </div>
+
+      <RelayStats />
     </div>
   )
 }

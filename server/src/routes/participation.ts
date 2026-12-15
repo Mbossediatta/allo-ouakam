@@ -2,11 +2,11 @@
  * Rendez-vous avec le maire, agenda, budget participatif et consultation.
  * Les habitants déposent (demande, vote, priorités) ; la mairie suit et décide.
  */
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { randomInt } from 'node:crypto'
 import { z } from 'zod'
 import type { Db } from '../db.js'
-import { audit, isValidPhone, normalizePhone, requireStaff } from '../auth.js'
+import { audit, COOKIE, isValidPhone, normalizePhone, requireStaff, staffFromToken } from '../auth.js'
 import { day, iso, localized, parse, today } from '../validation.js'
 
 // ---------- Agenda du maire ----------
@@ -35,8 +35,8 @@ async function slotState(db: Db) {
   return slots.map((s) => ({ id: s, start: s, blocked: blocked.has(s), booked: booked.has(s), available: !blocked.has(s) && !booked.has(s) }))
 }
 
-type AppointmentRow = { reference: string; subject: string; name: string; phone: string; slot_start: Date | string; status: string; created_at: Date | string }
-const toAppointment = (a: AppointmentRow) => ({
+export type AppointmentRow = { reference: string; subject: string; name: string; phone: string; slot_start: Date | string; status: string; created_at: Date | string }
+export const toAppointment = (a: AppointmentRow) => ({
   reference: a.reference,
   subject: a.subject,
   name: a.name,
@@ -88,26 +88,33 @@ export async function participationRoutes(app: FastifyInstance, { db }: { db: Db
   // ---------- Portail ----------
   app.get('/api/slots', async () => (await slotState(db)).map(({ id, start, available }) => ({ id, start, available })))
 
-  app.post('/api/appointments', { config: { rateLimit: { max: 5, timeWindow: '1 hour' } } }, async (req, reply) => {
+  // Un agent connecté (agent relais) prend des rendez-vous pour plusieurs habitants : limite plus large.
+  const appointmentLimit = async (req: FastifyRequest) => ((await staffFromToken(db, req.cookies[COOKIE])) ? 60 : 5)
+  app.post('/api/appointments', { config: { rateLimit: { max: appointmentLimit, timeWindow: '1 hour' } } }, async (req, reply) => {
     const a = parse(
       z.object({
         subject: z.string().trim().min(3).max(300),
         name: z.string().trim().min(2).max(80),
         phone: z.string().refine(isValidPhone, 'invalid-phone'),
         slotId: z.string(),
+        /** Rendez-vous pris par un agent pour un habitant : réservé aux agents connectés. */
+        relay: z.boolean().optional(),
       }),
       req.body,
       reply,
     )
     if (!a) return
+    const agent = a.relay ? await staffFromToken(db, req.cookies[COOKIE]) : null
+    if (a.relay && (!agent || agent.mustChangePassword)) return reply.code(403).send({ error: 'relay-staff-only' })
     const slot = (await slotState(db)).find((s) => s.id === a.slotId)
     if (!slot) return reply.code(400).send({ error: 'unknown-slot' })
     if (!slot.available) return reply.code(409).send({ error: 'slot-taken' })
     try {
       const [row] = await db.query<AppointmentRow>(
-        `INSERT INTO appointments (reference, subject, name, phone, slot_start) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-        [`RDV-${randomInt(10000, 100000)}`, a.subject, a.name, normalizePhone(a.phone), slot.start],
+        `INSERT INTO appointments (reference, subject, name, phone, slot_start, relay_staff_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [`RDV-${randomInt(10000, 100000)}`, a.subject, a.name, normalizePhone(a.phone), slot.start, agent?.id ?? null],
       )
+      if (agent) await audit(db, agent, 'Rendez-vous pris pour un habitant', `${row!.reference} · ${a.name}`)
       return reply.code(201).send(toAppointment(row!))
     } catch (e) {
       // Deux demandes simultanées sur le même créneau : l'index unique tranche.

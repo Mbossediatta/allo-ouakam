@@ -28,6 +28,7 @@
     "pendingSent_other": "{{count}} signalements en attente ont été envoyés.",
     "relayBanner": "Mode agent relais : vous remplissez pour un habitant.",
     "relayExit": "Quitter ce mode",
+    "relayDashboard": "Mon tableau de bord",
     "place": "Dakar · Sénégal",
     "copyShort": "Copier",
     "breadcrumb": "Fil d’Ariane"
@@ -308,6 +309,8 @@
     "newReport": "Faire un autre signalement",
     "queuedTitle": "En attente de réseau",
     "queuedText": "Pas de réseau pour l’instant. Il partira tout seul dès que la connexion revient.",
+    "queuedTextRelay": "Il est gardé sur ce téléphone et partira tout seul dès le retour du réseau. Il apparaîtra alors dans votre tableau de bord : appelez l’habitant pour lui donner son numéro de suivi.",
+    "successTextRelay": "Donnez ce numéro à l’habitant, par écrit : il lui permet de suivre sa demande. Vous le retrouvez aussi dans votre tableau de bord.",
     "photoHint": "(ou prendre une photo)",
     "location": "Votre localisation",
     "locationDefault": "Ouakam",
@@ -651,5 +654,14 @@
     "intro": "Toute l’actualité de la commune de Ouakam.",
     "all": "Toutes les actualités",
     "empty": "Aucune actualité pour le moment."
+  },
+  "install": {
+    "title": "Allô Ouakam sur votre téléphone",
+    "text": "Installez l’application : elle s’ouvre d’un geste, comme les autres, et marche même sans réseau.",
+    "iosBefore": "Dans Safari, touchez",
+    "iosAfter": "Partager, puis « Sur l’écran d’accueil ».",
+    "row": "Installer l’application",
+    "button": "Installer",
+    "later": "Plus tard"
   }
 }

@@ -1,12 +1,15 @@
 /** Routes ouvertes aux habitants. */
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import type { Db } from '../db.js'
-import { isValidPhone, normalizePhone } from '../auth.js'
+import { audit, COOKIE, isValidPhone, normalizePhone, staffFromToken } from '../auth.js'
 import { newTrackingId, REPORT_TYPES, toPublicReport, type ReportRow } from '../reports.js'
 import { toQuartier, type QuartierRow } from './content.js'
+import { today } from '../validation.js'
 
 const FILE_ID = /^[A-Za-z0-9_-]{24}$/
+/** Au-delà, la base est considérée en panne pour la surveillance. */
+const HEALTH_DB_TIMEOUT_MS = 3000
 
 const reportInput = z
   .object({
@@ -27,9 +30,22 @@ const reportInput = z
 const badAttachment = () => Object.assign(new Error('invalid-attachment'), { statusCode: 400, code: 'invalid-attachment' })
 
 export async function publicRoutes(app: FastifyInstance, { db }: { db: Db }) {
-  app.get('/api/health', async () => {
-    await db.query('SELECT 1')
-    return { ok: true }
+  /**
+   * Santé du service, pour la surveillance (Uptime Robot…) : 200 si l'API et la base répondent,
+   * 503 sinon. Répond aussi aux requêtes HEAD. Ne dévoile rien d'autre que l'état.
+   */
+  /** Le service répond, sans toucher à la base : pour garder un hébergement gratuit éveillé sans réveiller la base. */
+  app.get('/api/health/live', async () => ({ ok: true }))
+
+  app.get('/api/health', async (_req, reply) => {
+    const started = Date.now()
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('db-timeout')), HEALTH_DB_TIMEOUT_MS).unref())
+    try {
+      await Promise.race([db.query('SELECT 1'), timeout])
+      return { ok: true, db: 'ok', dbMs: Date.now() - started, uptimeS: Math.round(process.uptime()) }
+    } catch {
+      return reply.code(503).send({ ok: false, db: 'down' })
+    }
   })
 
   app.get('/api/quartiers', async () => {
@@ -51,16 +67,23 @@ export async function publicRoutes(app: FastifyInstance, { db }: { db: Db }) {
   })
 
   // Envoi d'un signalement : limité pour éviter les envois en rafale.
-  app.post('/api/reports', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+  // Un agent connecté (accueil de la mairie, agent relais) peut en envoyer bien plus qu'un habitant.
+  const reportLimit = async (req: FastifyRequest) => ((await staffFromToken(db, req.cookies[COOKIE])) ? 200 : 10)
+  app.post('/api/reports', { config: { rateLimit: { max: reportLimit, timeWindow: '1 hour' } } }, async (req, reply) => {
     const parsed = reportInput.safeParse(req.body)
     if (!parsed.success) return reply.code(400).send({ error: 'invalid-report', issues: parsed.error.issues.map((i) => i.message) })
     const r = parsed.data
+    // Signalement « pour un habitant » : réservé aux agents connectés, et inscrit au journal à leur nom.
+    const relayFor = r.relayFor?.trim() || null
+    const agent = relayFor ? await staffFromToken(db, req.cookies[COOKIE]) : null
+    if (relayFor && (!agent || agent.mustChangePassword)) return reply.code(403).send({ error: 'relay-staff-only' })
     const row = await db.transaction(async (tx) => {
       const id = await newTrackingId(tx)
       const [inserted] = await tx.query<ReportRow>(
-        `INSERT INTO reports (tracking_id, type, message, has_voice, has_photo, lat, lng, phone, relay_for)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-        [id, r.type, r.message, !!r.voiceId, !!r.photoId, r.position?.lat ?? null, r.position?.lng ?? null, normalizePhone(r.phone), r.relayFor || null],
+        `INSERT INTO reports (tracking_id, type, message, has_voice, has_photo, lat, lng, phone, relay_for, relay_staff_id, quartier_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+           (SELECT quartier_id FROM relay_rounds WHERE staff_id = $10 AND day = $11)) RETURNING *`,
+        [id, r.type, r.message, !!r.voiceId, !!r.photoId, r.position?.lat ?? null, r.position?.lng ?? null, normalizePhone(r.phone), relayFor, agent?.id ?? null, today()],
       )
       // Une pièce jointe n'est rattachée qu'une fois, et seulement si c'est bien un fichier d'habitant du bon type.
       for (const [fileId, kind] of [[r.photoId, 'image'], [r.voiceId, 'audio']] as const) {
@@ -71,6 +94,7 @@ export async function publicRoutes(app: FastifyInstance, { db }: { db: Db }) {
         )
         if (!attached.length) throw badAttachment()
       }
+      if (agent) await audit(tx, agent, 'Signalement fait pour un habitant', `${id} · ${relayFor}`)
       return inserted!
     })
     // L'habitant reçoit son numéro de suivi ; le reste de la fiche ne repart pas.

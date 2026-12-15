@@ -7,6 +7,8 @@ import { fileURLToPath, URL } from 'node:url'
 export default defineConfig({
   // En développement, /api est relayé vers le serveur (dossier server/, port 8787).
   server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
+  // Aperçu de la version construite (PWA, hors connexion) : même relais vers l'API.
+  preview: { proxy: { '/api': 'http://127.0.0.1:8787' } },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -15,7 +17,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png', 'espace-mairie.webmanifest'],
       manifest: {
         name: 'Allô Ouakam — Plateforme citoyenne',
         short_name: 'Allô Ouakam',
@@ -38,6 +40,18 @@ export default defineConfig({
         // L'API ne doit jamais être servie par le cache hors ligne.
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            // Agent relais sur le terrain sans réseau : sa session, sa tournée, ses listes et les quartiers.
+            // Réseau d'abord ; la copie ne sert que hors connexion, et elle est effacée à la déconnexion (staffAuth.ts).
+            urlPattern: ({ url }) => url.pathname === '/api/auth/me' || url.pathname.startsWith('/api/relay/') || url.pathname === '/api/quartiers',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'agent-api',
+              networkTimeoutSeconds: 5,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
+            },
+          },
           {
             urlPattern: ({ url }) => url.hostname === 'commons.wikimedia.org' || url.hostname === 'upload.wikimedia.org',
             handler: 'CacheFirst',

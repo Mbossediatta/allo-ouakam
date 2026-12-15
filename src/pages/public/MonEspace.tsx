@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, CloudUpload, HandHelping, Languages, LogOut, MapPin, ShieldCheck } from 'lucide-react'
+import { ChevronRight, CloudUpload, Languages, LogOut, MapPin, ShieldCheck } from 'lucide-react'
 import { Card, EmptyState, PageHeader, PhoneVerify, Skeleton, cn } from '@/components/ui'
 import { useMyReports, useMyVotes, useQuartiers } from '@/data/queries'
 import type { Report } from '@/data/types'
@@ -8,11 +8,12 @@ import { useLang } from '@/hooks/useLang'
 import { formatDate, maskPhone } from '@/lib/format'
 import { offlineQueue } from '@/lib/offlineQueue'
 import { usePrefs } from '@/lib/prefs'
+import { InstallInvite } from '@/components/InstallInvite'
 
 export default function MonEspace() {
   const { t, i18n } = useTranslation()
   const { lang, l } = useLang()
-  const { verifiedPhone, setVerifiedPhone, relayMode, setRelayMode } = usePrefs()
+  const { verifiedPhone, setVerifiedPhone } = usePrefs()
   const reports = useMyReports(verifiedPhone)
   const votes = useMyVotes(verifiedPhone)
   const { data: quartiers } = useQuartiers()
@@ -165,20 +166,8 @@ export default function MonEspace() {
               <option value="wo">Wolof</option>
             </select>
           </div>
-          <label className="flex cursor-pointer items-center gap-3 p-4">
-            <HandHelping className="size-6 shrink-0 text-primary" aria-hidden />
-            <span className="flex flex-1 flex-col">
-              <span className="font-medium">{t('me.relay')}</span>
-              <span className="caption">{t('me.relayHelp')}</span>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={relayMode}
-              onChange={(e) => setRelayMode(e.target.checked)}
-              className="size-6 accent-primary"
-            />
-          </label>
+          {/* Le mode agent relais est réservé aux agents : il s'active depuis l'espace mairie. */}
+          <InstallInvite variant="row" />
           <Link to="/confidentialite" className="flex min-h-14 items-center gap-3 p-4 hover:bg-surface-alt">
             <ShieldCheck className="size-6 text-primary" aria-hidden />
             <span className="flex-1 font-medium">{t('pages.privacy.title')}</span>

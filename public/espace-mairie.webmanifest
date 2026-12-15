@@ -1,0 +1,19 @@
+{
+  "id": "/admin",
+  "name": "Allô Ouakam — Espace mairie",
+  "short_name": "Espace mairie",
+  "description": "L’espace des agents de la mairie de Ouakam : signalements et rendez-vous pour les habitants, tournées de quartier.",
+  "lang": "fr",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15171C",
+  "theme_color": "#15171C",
+  "icons": [
+    { "src": "/pwa-64x64.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/maskable-icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -9,6 +9,7 @@ import { BottomNav } from './BottomNav'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { OfflineBanner, RelayBanner } from './Banners'
+import { InstallInvite } from '@/components/InstallInvite'
 
 export function PublicLayout() {
   const { t } = useTranslation()
@@ -41,6 +42,7 @@ export function PublicLayout() {
             </Suspense>
         </motion.div>
       </main>
+      {location.pathname === '/' && <InstallInvite variant="banner" />}
       <Footer />
       <BottomNav />
     </div>

@@ -1,7 +1,7 @@
 /** Pièces jointes et médias : format vérifié, accès réservé, rattachement unique, ménage. */
 import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FastifyInstance } from 'fastify'
@@ -9,7 +9,7 @@ import { pgliteDb, type Db } from '../src/db.js'
 import { migrate } from '../src/migrate.js'
 import { DEMO_STAFF, seed } from '../src/seed.js'
 import { buildApp } from '../src/app.js'
-import { removeOrphans, sniff } from '../src/files.js'
+import { moveDiskFilesToDb, removeOrphans, sniff } from '../src/files.js'
 
 let db: Db
 let app: FastifyInstance
@@ -32,7 +32,7 @@ before(async () => {
   db = await pgliteDb()
   await migrate(db)
   await seed(db, { demo: true })
-  app = await buildApp(db, { rateLimit: false, uploadDir: dir })
+  app = await buildApp(db, { rateLimit: false })
   const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { identifier: DEMO_STAFF.phone, password: DEMO_STAFF.password } })
   cookie = `ao_session=${res.cookies.find((c) => c.name === 'ao_session')!.value}`
 })
@@ -110,10 +110,10 @@ describe('pièces jointes d’un signalement', () => {
 
   test('les pièces jointes abandonnées sont effacées après 24 h', async () => {
     const id = (await upload(JPEG, 'image/jpeg')).json().id
-    assert.equal(await removeOrphans(db, dir), 0, 'trop récent')
+    assert.equal(await removeOrphans(db), 0, 'trop récent')
     await db.query(`UPDATE files SET created_at = now() - interval '25 hours' WHERE id = $1`, [id])
-    assert.equal(await removeOrphans(db, dir), 1)
-    assert.ok(!(await readdir(dir)).includes(id))
+    assert.equal(await removeOrphans(db), 1)
+    assert.equal((await db.query(`SELECT 1 FROM files WHERE id = $1`, [id])).length, 0)
     // Les fichiers rattachés restent.
     assert.ok((await db.query(`SELECT 1 FROM files WHERE report_id IS NOT NULL`)).length >= 2)
   })
@@ -153,5 +153,29 @@ describe('médias publiés par la mairie', () => {
   test('identifiant inconnu ou mal formé', async () => {
     assert.equal((await get('/api/files/../../etc/passwd', false)).statusCode, 404)
     assert.equal((await get('/api/files/AAAAAAAAAAAAAAAAAAAAAAAA', false)).statusCode, 404)
+  })
+})
+
+describe('fichiers dans la base', () => {
+  test('les fichiers d’avant la migration 9 sont repris depuis le disque, une seule fois', async () => {
+    // Fiche publique sans octets, comme avant : le fichier est sur disque.
+    const id = 'Ancien_fichier_disque_01'
+    await db.query(`INSERT INTO files (id, kind, mime, size, public) VALUES ($1, 'image', 'image/jpeg', 0, true)`, [id])
+    await db.query(`INSERT INTO files (id, kind, mime, size, public) VALUES ('Fichier_perdu_du_disque', 'image', 'image/jpeg', 0, true)`)
+    assert.equal((await get(`/api/files/${id}`, false)).statusCode, 404, 'pas encore repris')
+    await writeFile(join(dir, id), JPEG)
+
+    const first = await moveDiskFilesToDb(db, dir)
+    assert.equal(first.moved, 1)
+    assert.deepEqual(first.missing, ['Fichier_perdu_du_disque'])
+    const file = await get(`/api/files/${id}`, false)
+    assert.equal(file.statusCode, 200)
+    assert.equal(file.headers['content-length'], String(JPEG.length))
+    assert.deepEqual(file.rawPayload, JPEG)
+    // Le disque peut maintenant disparaître : le fichier reste lisible.
+    await rm(join(dir, id))
+    assert.equal((await get(`/api/files/${id}`, false, { range: 'bytes=0-3' })).rawPayload.length, 4)
+    assert.equal((await moveDiskFilesToDb(db, dir)).moved, 0, 'rien à refaire')
+    await db.query(`DELETE FROM files WHERE id = 'Fichier_perdu_du_disque'`)
   })
 })

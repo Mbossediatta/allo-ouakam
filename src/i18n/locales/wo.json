@@ -27,7 +27,11 @@
     "pendingSent_one": "{{count}} jafe-jafe bu toog dem na.",
     "pendingSent_other": "{{count}} jafe-jafe yu toog dem nañu.",
     "relayBanner": "Mode agent relais : yaa ngi bind ngir ab dëkkandoo.",
-    "relayExit": "Génn ci mode bi"
+    "relayExit": "Génn ci mode bi",
+    "relayDashboard": "Sama tablo",
+    "place": "Dakar · Senegaal",
+    "copyShort": "Duppi",
+    "breadcrumb": "Fi nga nekk ci site bi"
   },
   "nav": {
     "label": "Yoonu dem-dem bu mag bi",
@@ -35,11 +39,16 @@
     "realisations": "Liggéey yi",
     "report": "Yégle",
     "services": "Sërwis yi",
-    "me": "Sama béreb"
+    "me": "Sama béreb",
+    "reportCta": "Yégle ab jafe-jafe"
   },
   "footer": {
     "label": "Xibaar",
-    "credit": "Allô Ouakam, platform dëkkandoo yu Méeri Ouakam"
+    "credit": "Allô Ouakam, platform dëkkandoo yu Méeri Ouakam",
+    "noSmartphone": "Amoo smartphone ? Ñëwal ci accueil méeri bi : ab agent dina la def laaj bi.",
+    "colServices": "Sërwis yi",
+    "colCommune": "Komin bi",
+    "colInfo": "Xibaar"
   },
   "status": {
     "done": "Jeex na",
@@ -57,7 +66,8 @@
     "errorText": "Seetal sa rezo, ba noppi jéemaat.",
     "notFound": "Fiche bii amul walla dindi nañu ko.",
     "pageNotFound": "Xët wi amul",
-    "pageNotFoundText": "Lien bi mën na nekk bu yàgg."
+    "pageNotFoundText": "Lien bi mën na nekk bu yàgg.",
+    "error404": "Njuumte 404"
   },
   "errors": {
     "required": "War nga bind fii.",
@@ -80,6 +90,147 @@
       "rdv": "Rendez-vous",
       "budget": "Budget participatif",
       "consult": "Laaj gox yi"
+    },
+    "photoAlt": "Ouakam, jumaay Divinité bi, ci tefesu géej gi",
+    "photoBrief": "Nataal bu méeri bi war a joxe : jumaay Divinité bi ak tefes gi, ci suba, ci format paysage.",
+    "office": {
+      "open": "Méeri bi ubbi na tey ba 17 h",
+      "laterToday": "Méeri bi tëj na, dina ubbi tey ci 8 h",
+      "closed": "Méeri bi tëj na, dina ubbeeti {{day}} ci 8 h"
+    },
+    "title": "Am na jafe-jafe ci sa mbedd ? Waxal ko méeri bi.",
+    "lead": "Ab nataal, ay baat walla ab vocal ci wolof doy na. Sa laaj dem na ci sërwis bi ko war.",
+    "reportCta": "Yégle ab jafe-jafe",
+    "frequentTitle": "Laaj yi ëpp",
+    "frequent": {
+      "eclairage": "Lamp bu fey",
+      "dechets": "Mbalit mu ñu jëlul",
+      "route": "Yoon wu yàqu, pax",
+      "eau": "Kanaal bu fatu, ndox mu tilim"
+    },
+    "track": {
+      "title": "Def nga ab laaj ba noppi ?",
+      "label": "Nimero suivi",
+      "help": "Dina feeñ ci mujjug sa yégle te dina des ci « Sama béreb » ci telefon bii.",
+      "error": "Nimero bi ci OUK lay tàmbalee, misaal OUK-2026-1457.",
+      "submit": "Gis",
+      "short": "Nimero suivi OUK-…"
+    },
+    "works": {
+      "title": "Liggéey yu komin bi",
+      "count": {
+        "done": "jeex nañu",
+        "ongoing": "ñu ngi dox",
+        "planned": "dinañu am"
+      },
+      "doneOn": "jeex na ci {{date}}",
+      "expected": "dina jeex ci {{date}}",
+      "all_one": "Gis liggéey bi ak kart bi",
+      "all_other": "Gis {{count}} liggéey yi ak kart bi",
+      "kicker": "Liggéey yi"
+    },
+    "notices": {
+      "title": "Li xew ci Ouakam",
+      "journal": "Xibaar yu ayu-bés bi, ci wolof",
+      "duration_one": "{{count}} simili",
+      "duration_other": "{{count}} simili",
+      "empty": "Amul benn yégle ayu-bés bii."
+    },
+    "other": {
+      "title": "Yeneen sërwis",
+      "budgetUntil": "Wote bi ubbi na ba {{date}}"
+    },
+    "ticker": "Yégle yi",
+    "carousel": {
+      "label": "Xibaar yu mag yi ci Ouakam",
+      "position": "Nataal {{n}} ci {{total}}",
+      "choose": "Tànn ab nataal",
+      "pause": "Taxawal yëngu gi",
+      "play": "Tàmbaliwaat yëngu gi",
+      "prev": "Nataal bi jiitu",
+      "next": "Nataal bi topp"
+    },
+    "slides": {
+      "report": {
+        "eyebrow": "Yégle",
+        "title": "Lamp bu fey, mbalit, kanaal bu fatu ? Yégle ko ci benn simili.",
+        "link": "Def ab yégle"
+      },
+      "budget": {
+        "eyebrow": "Budget participatif",
+        "title": "Tànnal projet bi ñuy defar ci sa gox.",
+        "titleDate": "Wotel projet bu sa gox balaa {{date}}.",
+        "link": "Wote"
+      },
+      "works": {
+        "eyebrow": "Liggéey",
+        "title": "Liggéey yu komin bi, gox ak gox, ak seeni njëg.",
+        "link": "Gis liggéey yi"
+      },
+      "jobs": {
+        "eyebrow": "Ndaw ñi ak liggéey",
+        "title": "Liggéey, stage ak njàng yu jege sa kër.",
+        "link": "Gis liggéey yi ñu joxe"
+      }
+    },
+    "hero": {
+      "kicker": "Komin Ouakam · Dakar",
+      "title1": "Guichet bu internet",
+      "title2": "bu méeri Ouakam.",
+      "lead": "Yégle ab jafe-jafe, toppal sa laaj, wotel sa gox te gis meer bi, ci sa telefon."
+    },
+    "search": {
+      "label": "Seet ab sërwis",
+      "placeholder": "Lan ngay seet ? Misaal : lamp, rendez-vous…",
+      "submit": "Seet",
+      "popular": "Li ñu gën a seet :",
+      "empty": "Gisuñu dara. Jéemal beneen baat, walla wooal méeri bi."
+    },
+    "chips": {
+      "rdv": "Rendez-vous ak meer bi",
+      "jobs": "Liggéey yi ñu joxe"
+    },
+    "quick": {
+      "title": "Yoon yu gaaw",
+      "report": "Nataal, message walla vocal, ci benn simili.",
+      "budget": "Wotel ab projet ci sa gox.",
+      "consult": "Wax 3 li gën a am solo ci sa gox.",
+      "jobs": "Liggéey, stage ak njàng ci Ouakam."
+    },
+    "report": {
+      "kicker": "Yégle"
+    },
+    "figures": {
+      "kicker": "Mandat bi ci chiffre",
+      "title": "Ouakam mi ngi dem kanam, gox ak gox",
+      "works": "liggéey yu ñu topp",
+      "invested": "FCFA yu ñu dugal",
+      "quartiers": "gox",
+      "people": "dëkkandoo",
+      "more": "Gis Ouakam ci chiffre",
+      "note": "Chiffre yi ñu ngi jóge ci liggéey yi ak gox yi méeri bi bind.",
+      "done": "liggéey yu jeex"
+    },
+    "news": {
+      "kicker": "Xibaar",
+      "radio": "Xibaar ci baat"
+    },
+    "practical": {
+      "kicker": "Xibaar yu am solo",
+      "title": "Méeri bi ngi ci sa ndimbal",
+      "visit": "Ñëw ci méeri bi",
+      "contact": "Nimero yépp",
+      "rdv": "Am nga ab laaj, ab projet bu mbootaay ? Laajal ab waxtu, cabinet bi dina la woo.",
+      "rdvCta": "Laaj ab rendez-vous",
+      "lead": "Waxtu yi, adrees bi, budget bu komin bi ak rendez-vous : li war ngir say laaj."
+    },
+    "week": {
+      "title": "Ayu-bés bii ci Ouakam",
+      "news": "Yégle",
+      "budget": "Budget participatif",
+      "budgetDays_one": "Wote bi dina jeex ci {{count}} fan",
+      "budgetDays_other": "Wote bi dina jeex ci {{count}} fan",
+      "mayor": "Rendez-vous bu jot bu topp ak meer bi"
     }
   },
   "real": {
@@ -109,7 +260,8 @@
     "share": "Séddale ci WhatsApp",
     "titleShort": "Liggéey yi",
     "detail": "Fiche liggéey",
-    "allStatuses": "Statut yépp"
+    "allStatuses": "Statut yépp",
+    "sheet": "Fiche liggéey bi"
   },
   "figures": {
     "title": "Ouakam ci chiffre",
@@ -125,7 +277,8 @@
     "cols": {
       "population": "Dëkkandoo",
       "ecoles": "Lekool",
-      "sante": "Poste de santé"
+      "sante": "Poste de santé",
+      "santeShort": "wér-gi-yaram"
     },
     "source": "Chiffre yi du yu mujj, méeri bi dina ko dëggal."
   },
@@ -175,7 +328,25 @@
     "locationDefault": "Ouakam",
     "locationFound": "Fi nga nekk ci GPS yokk nañu ko",
     "fileUnsupported": "Nataal bi xamuñu ko. Jëlal nataal bi ak kamera telefon bi, walla tànn nataal JPEG walla PNG.",
-    "fileTooLarge": "Nataal bi walla kàddu gi dafa diis lool. Gàttal kàddu gi walla soppi nataal bi."
+    "fileTooLarge": "Nataal bi walla kàddu gi dafa diis lool. Gàttal kàddu gi walla soppi nataal bi.",
+    "queuedTextRelay": "Denc nañu ko ci telefon bii, te dina dem moom ci boppam bu rezo bi délloo. Booba dina feeñ ci sa tablo : wooal dëkkandoo bi ngir jox ko nimero suivi bi.",
+    "successTextRelay": "Joxal dëkkandoo bi nimero bii, bind ko ko : moo koy may mu topp laaj bi. Dinga ko gis itam ci sa tablo.",
+    "typeHints": {
+      "route": "Pax, pave yu dindiku, trotuwaar bu toj",
+      "eclairage": "Lamp bu fey walla buy fel-fel",
+      "dechets": "Mbalit mu ñu jëlul, mbalit mu ñu sànni fu ñu ko waroon",
+      "eau": "Kanaal bu fatu, ndox mu tilim ci mbedd mi",
+      "inondation": "Mbedd walla kër gu ndox mi lal ginnaaw taw bi",
+      "securite": "Fil bu daanu, pax bu ubbiku, miir buy bëgg daanu",
+      "bruit": "Coow lu bari ci guddi, liggéey ci waxtu wu ñu ko waroon",
+      "autre": "Beneen jafe-jafe ci bérebu askan wi"
+    },
+    "successHeading": "Méeri bi jot na sa laaj",
+    "queuedHeading": "Sa laaj denc nañu ko ci telefon bi",
+    "receipt": "Kayitu jot",
+    "receiptType": "Lu mu jëm",
+    "receiptDate": "Yónnee nañu ko ci",
+    "receiptDelay": "Sa laaj yónnee nañu ko ci sërwis bi ko war. Toppal bépp tappu ak sa nimero suivi."
   },
   "track": {
     "title": "Toppal ab laaj",
@@ -234,7 +405,22 @@
       "title": "Jokkoo ak waxtu",
       "desc": "Adrees ak telefonu méeri bi."
     },
-    "banner": "Ñépp ànd ngir Ouakam gu gën !"
+    "banner": "Ñépp ànd ngir Ouakam gu gën !",
+    "groups": {
+      "do": "Def ab laaj",
+      "voice": "Wax sama xalaat",
+      "info": "Xam xibaar"
+    },
+    "desk": {
+      "title": "Amoo smartphone, walla soxla nga ndimbal ?",
+      "text": "Ñëwal ci accueil méeri bi, altine ba àjjuma, 8 h ba 17 h. Ab agent dina la def laaj bi."
+    },
+    "kicker": "Sërwis ci internet",
+    "open": "Tàmbali",
+    "report": {
+      "title": "Yégle ab jafe-jafe",
+      "desc": "Lamp, mbalit, yoon, kanaal : ci benn simili."
+    }
   },
   "rdv": {
     "title": "Rendez-vous ak méer bi",
@@ -267,7 +453,9 @@
     "alreadyVoted": "Nimero bii wote na ba noppi ci gox bii.",
     "thanks": "Jërëjëf, sa wote bi waññi nañu ko !",
     "datePending": "Dinañu ko tëral",
-    "noProjects": "Amul benn projet ñu joxe ci gox bii ba léegi. Méeri bi dina ubbi kampañ bi bu mu tëral ko."
+    "noProjects": "Amul benn projet ñu joxe ci gox bii ba léegi. Méeri bi dina ubbi kampañ bi bu mu tëral ko.",
+    "closes": "Jeexitalu wote bi",
+    "projectsCount": "Projet yi ñuy wote"
   },
   "consult": {
     "title": "Laaj gox yi",
@@ -291,7 +479,8 @@
     "deadline": "Ba {{date}}",
     "apply": "Def candidature",
     "register": "Bind sa tur",
-    "call": "Woo {{name}}"
+    "call": "Woo {{name}}",
+    "callShort": "Woo"
   },
   "verify": {
     "phone": "Sa nimero telefon",
@@ -317,7 +506,11 @@
     "relayHelp": "Ngir agent yiy bind laaj yi ci dëkkandoo yi seen wàll.",
     "logout": "Soppi nimero",
     "pending_one": "{{count}} yégle mi ngi xaar rezo ngir dem.",
-    "pending_other": "{{count}} yégle ñi ngi xaar rezo ngir dem."
+    "pending_other": "{{count}} yégle ñi ngi xaar rezo ngir dem.",
+    "statRequests": "Laaj",
+    "statResolved": "Saafara nañu",
+    "statVotes": "Wote",
+    "thisPhone": "Laaj yi ñu yónnee ak sa nimero, ak fi ñu tollu léegi."
   },
   "pages": {
     "contact": {
@@ -335,7 +528,11 @@
           "h": "Amuloo smartphone ?",
           "p": "Ñëwal ci accueil méeri bi : ab agent dina bind sa laaj ak yow."
         }
-      ]
+      ],
+      "phone": "77 677 06 06",
+      "phoneTel": "+221776770606",
+      "mapLabel": "Yoon wi",
+      "mapUrl": "https://maps.app.goo.gl/rRbJ3zgpMAQkqy8s7"
     },
     "help": {
       "title": "Ndimbal",
@@ -397,7 +594,9 @@
           "h": "Kart yi",
           "p": "Kart yi © contributeurs OpenStreetMap."
         }
-      ]
+      ],
+      "photosTitle": "Ñi def nataal yi",
+      "photosText": "Ba nataal yu méeri bi ñëw, site bii dafay jëfandikoo nataalu Ouakam yu ñu tasaare ci licence libre ci Wikimedia Commons."
     }
   },
   "staff": {
@@ -424,6 +623,60 @@
     "share": "Séddale ci WhatsApp",
     "open": "Xibaar",
     "title": "Xibaar",
-    "all": "Xibaar yépp"
+    "all": "Xibaar yépp",
+    "intro": "Xibaar yépp yu komin Ouakam.",
+    "empty": "Amul benn xibaar léegi."
+  },
+  "header": {
+    "open": "Méeri bi ubbi na tey ba 17 h",
+    "closed": "Méeri bi tëj na · dafay ubbi altine ba àjjuma 8 h – 17 h",
+    "republic": "Réewum Senegaal · Dëkku Dakar",
+    "openShort": "Méeri bi ubbi na · ba 17 h",
+    "closedShort": "Méeri bi tëj na · altine–àjjuma 8 h–17 h"
+  },
+  "aside": {
+    "phoneLabel": "Amoo smartphone ? Wooal méeri bi",
+    "phoneHours": "Altine ba àjjuma, 8 h ba 17 h",
+    "report": {
+      "title": "Ginnaaw bi nga yónnee",
+      "steps": [
+        "Dinga jot ab nimero suivi, niki OUK-2026-1457 : bind ko.",
+        "Sërwis bi ko war (yoon, lamp, set…) dina jël sa laaj.",
+        "Dinañu la xamal bépp tappu, ba jafe-jafe bi saafaru."
+      ]
+    },
+    "budget": {
+      "title": "Naka lañuy wote",
+      "steps": [
+        "Tànnal sa gox te jàng projet yi ñu indi.",
+        "Bindal sa nimero telefon, ba noppi tànn ab projet.",
+        "Benn wote ci benn nimero telefon. Projet yi ñu gën a wote dinañu leen defar ci 2027."
+      ]
+    },
+    "consult": {
+      "title": "Lu sa xalaat di jariñ",
+      "steps": [
+        "Tànnal ba ci ñett yu gën a am solo ci sa gox.",
+        "Tontu yi kenn du xam ku leen def, te ñu ngi leen boole gox ak gox.",
+        "Conseil municipal bi dina ci jariñoo ngir waajal budget bu at mi."
+      ]
+    },
+    "rdv": {
+      "title": "Naka la rendez-vous bi di deme",
+      "steps": [
+        "Waxal lu sa laaj jëm te tànn ab waxtu.",
+        "Cabinet meer bi dina la woo ngir dëggal rendez-vous bi.",
+        "Ñëwal ci méeri bi ak sa kayitu dundu."
+      ]
+    }
+  },
+  "install": {
+    "title": "Allô Ouakam ci sa telefon",
+    "text": "Installer aplikasion bi : dinga ko ubbi ci benn yoon, niki yeneen yi, te dafay dox su rezo amul sax.",
+    "iosBefore": "Ci Safari, bësal",
+    "iosAfter": "Partager, ba noppi « Sur l’écran d’accueil ».",
+    "row": "Installer aplikasion bi",
+    "button": "Installer",
+    "later": "Ci kanam"
   }
 }

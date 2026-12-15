@@ -15,6 +15,13 @@ type PendingReport = Omit<ReportInput, 'photo' | 'voice'> & {
 
 const KEY = 'pending-reports'
 
+/** Envoi en cours : un second appel attend le même envoi au lieu de renvoyer les mêmes signalements. */
+let flushing: Promise<number> | null = null
+
+/** Prévient les écrans (tableau de bord de l'agent relais) que la file a changé. */
+export const PENDING_EVENT = 'pending-reports-changed'
+const changed = () => window.dispatchEvent(new Event(PENDING_EVENT))
+
 export const offlineQueue = {
   list: () => store.get<PendingReport[]>(KEY, []),
   async add({ photo, voice, ...report }: ReportInput) {
@@ -31,8 +38,13 @@ export const offlineQueue = {
     }
     const pending: PendingReport = { ...report, queuedAt, photoKey: await keep(photo, 'photo'), voiceKey: await keep(voice, 'voice') }
     store.set(KEY, [...this.list(), pending])
+    changed()
   },
-  async flush(): Promise<number> {
+  flush(): Promise<number> {
+    flushing ??= this.send().finally(() => (flushing = null))
+    return flushing
+  },
+  async send(): Promise<number> {
     const pending = this.list()
     if (!pending.length || !navigator.onLine) return 0
     let sent = 0
@@ -49,7 +61,10 @@ export const offlineQueue = {
         remaining.push(p)
       }
     }
-    store.set(KEY, remaining)
+    // Ce qui a été mis en attente pendant l'envoi reste dans la file.
+    const added = this.list().filter((x) => !pending.some((p) => p.queuedAt === x.queuedAt))
+    store.set(KEY, [...remaining, ...added])
+    if (sent) changed()
     return sent
   },
 }

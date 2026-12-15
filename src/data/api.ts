@@ -25,6 +25,8 @@ import type {
   QuartierInput,
   Realisation,
   Report,
+  RelayRound,
+  RelayStats,
   ReportType,
   Slot,
   StaffAccount,
@@ -119,7 +121,8 @@ export const api = {
 
   // ---------- Rendez-vous ----------
   mayorSlots: () => http<Slot[]>('GET', '/api/slots'),
-  requestAppointment: (input: { subject: string; name: string; phone: string; slotId: string }) =>
+  /** relay : rendez-vous pris par un agent relais pour un habitant. */
+  requestAppointment: (input: { subject: string; name: string; phone: string; slotId: string; relay?: boolean }) =>
     http<Appointment>('POST', '/api/appointments', input),
 
   // ---------- Budget participatif ----------
@@ -136,6 +139,14 @@ export const api = {
 
 // ---------- Espace mairie (session d'agent obligatoire) ----------
 export const adminApi = {
+  /** Agent relais : les signalements qu'il a faits pour des habitants. */
+  relayReports: () => http<Report[]>('GET', '/api/relay/reports'),
+  relayAppointments: () => http<Appointment[]>('GET', '/api/relay/appointments'),
+  relayNotified: (trackingId: string) => http<{ ok: true }>('POST', `/api/relay/reports/${id(trackingId)}/notified`),
+  relayRound: () => http<RelayRound>('GET', '/api/relay/round'),
+  setRelayRound: (quartierId: string) => http<RelayRound>('PUT', '/api/relay/round', { quartierId }),
+  /** Pour le maire : le travail des agents relais. */
+  relayStats: () => http<RelayStats>('GET', '/api/admin/relay-stats'),
   // Quartiers
   addQuartier: (input: QuartierInput) => http<Quartier>('POST', '/api/admin/quartiers', input),
   importQuartiers: (inputs: QuartierInput[]) => http<QuartierImportResult>('POST', '/api/admin/quartiers/import', inputs),

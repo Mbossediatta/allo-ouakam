@@ -13,8 +13,9 @@ let db: Db
 let app: FastifyInstance
 const cookies: Record<string, string> = {}
 
-const login = async (phone: string, password: string) => {
-  const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { identifier: phone, password } })
+/** remoteAddress : la connexion est limitée à 10 essais par adresse ; la mise en place en ouvre une par rôle. */
+const login = async (phone: string, password: string, remoteAddress?: string) => {
+  const res = await app.inject({ remoteAddress, method: 'POST', url: '/api/auth/login', payload: { identifier: phone, password } })
   assert.equal(res.statusCode, 200, `connexion ${phone}`)
   return { cookie: `ao_session=${res.cookies.find((c) => c.name === 'ao_session')!.value}`, body: res.json() }
 }
@@ -33,7 +34,7 @@ before(async () => {
     const res = await app.inject({ method: 'POST', url: '/api/admin/staff', payload: { name: `Agent ${role}`, phone, role }, headers: { cookie: admin.cookie } })
     assert.equal(res.statusCode, 201, role)
     const temporary = res.json().temporaryPassword
-    const { cookie } = await login(phone, temporary)
+    const { cookie } = await login(phone, temporary, `10.1.0.${n}`)
     // Premier passage : le mot de passe provisoire doit être remplacé.
     const changed = await app.inject({ method: 'POST', url: '/api/auth/password', payload: { current: temporary, next: 'une phrase assez longue' }, headers: { cookie } })
     assert.equal(changed.statusCode, 200, role)
@@ -149,5 +150,78 @@ describe('mot de passe des agents', () => {
     const old = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { identifier: '773334455', password: temporary } })
     assert.equal(old.statusCode, 401)
     await login('773334455', 'le phare des Mamelles')
+  })
+})
+
+describe('agent relais', () => {
+  const report = { type: 'eclairage', message: 'Lampadaire éteint', position: { lat: 14.72, lng: -17.49 }, phone: '77 222 33 44' }
+
+  test('ne voit rien de l’espace mairie, mais signale pour un habitant et retrouve ses signalements', async () => {
+    for (const url of ['/api/admin/reports', '/api/admin/appointments', '/api/admin/staff', '/api/admin/audit'])
+      assert.equal((await as('Agent relais', 'GET', url)).statusCode, 403, url)
+
+    const sent = await as('Agent relais', 'POST', '/api/reports', { ...report, relayFor: 'Moussa Fall' })
+    assert.equal(sent.statusCode, 201)
+    const id = sent.json().trackingId as string
+    // Un autre agent signale aussi : il n'apparaît pas dans la liste de l'agent relais.
+    await as('Administrateur', 'POST', '/api/reports', { ...report, relayFor: 'Awa Ndiaye' })
+
+    const mine = await as('Agent relais', 'GET', '/api/relay/reports')
+    assert.equal(mine.statusCode, 200)
+    const list = mine.json() as { trackingId: string; relayFor: string; agentNote?: string }[]
+    assert.deepEqual(list.map((r) => r.trackingId), [id])
+    assert.equal(list[0]!.relayFor, 'Moussa Fall')
+  })
+
+  test('la liste demande une session', async () => {
+    for (const url of ['/api/relay/reports', '/api/relay/appointments', '/api/relay/round'])
+      assert.equal((await app.inject({ method: 'GET', url })).statusCode, 401, url)
+  })
+
+  test('tournée du jour : les signalements sont rattachés au quartier visité', async () => {
+    const [q] = await db.query<{ id: string }>(`SELECT id FROM quartiers ORDER BY id LIMIT 1`)
+    assert.equal((await as('Agent relais', 'PUT', '/api/relay/round', { quartierId: 'inconnu' })).statusCode, 400)
+    const set = await as('Agent relais', 'PUT', '/api/relay/round', { quartierId: q!.id })
+    assert.equal(set.statusCode, 200)
+    assert.equal((await as('Agent relais', 'GET', '/api/relay/round')).json().quartierId, q!.id)
+
+    const id = (await as('Agent relais', 'POST', '/api/reports', { ...report, relayFor: 'Fatou Gueye' })).json().trackingId as string
+    const [row] = await db.query<{ quartier_id: string }>(`SELECT quartier_id FROM reports WHERE tracking_id = $1`, [id])
+    assert.equal(row!.quartier_id, q!.id)
+  })
+
+  test('habitant prévenu : seulement un signalement réglé, et une seule fois', async () => {
+    const id = (await as('Agent relais', 'POST', '/api/reports', { ...report, relayFor: 'Ibrahima Sarr' })).json().trackingId as string
+    assert.equal((await as('Agent relais', 'POST', `/api/relay/reports/${id}/notified`)).statusCode, 404, 'pas encore réglé')
+    await db.query(`UPDATE reports SET resolved_at = now() WHERE tracking_id = $1`, [id])
+    assert.equal((await as('Administrateur', 'POST', `/api/relay/reports/${id}/notified`)).statusCode, 404, 'pas le signalement de cet agent')
+    assert.equal((await as('Agent relais', 'POST', `/api/relay/reports/${id}/notified`)).statusCode, 200)
+    assert.equal((await as('Agent relais', 'POST', `/api/relay/reports/${id}/notified`)).statusCode, 404, 'déjà prévenu')
+    const mine = (await as('Agent relais', 'GET', '/api/relay/reports')).json() as { trackingId: string; relayNotifiedAt?: string }[]
+    assert.ok(mine.find((r) => r.trackingId === id)!.relayNotifiedAt)
+  })
+
+  test('rendez-vous pour un habitant : réservé aux agents, retrouvé dans sa liste', async () => {
+    const slot = ((await app.inject({ method: 'GET', url: '/api/slots' })).json() as { id: string; available: boolean }[]).find((s) => s.available)!
+    const rdv = { subject: 'Demande d’aide sociale', name: 'Mariama Ba', phone: '77 444 55 66', slotId: slot.id, relay: true }
+    assert.equal((await app.inject({ method: 'POST', url: '/api/appointments', payload: rdv })).statusCode, 403)
+    const made = await as('Agent relais', 'POST', '/api/appointments', rdv)
+    assert.equal(made.statusCode, 201)
+    const list = (await as('Agent relais', 'GET', '/api/relay/appointments')).json() as { reference: string }[]
+    assert.deepEqual(list.map((a) => a.reference), [made.json().reference])
+  })
+
+  test('chiffres pour le maire : réservés à qui voit les signalements', async () => {
+    assert.equal((await as('Agent relais', 'GET', '/api/admin/relay-stats')).statusCode, 403)
+    const res = await as('Maire', 'GET', '/api/admin/relay-stats')
+    assert.equal(res.statusCode, 200)
+    const stats = res.json()
+    assert.ok(stats.totals.reports >= 4)
+    // Habitants aidés = numéros distincts : le même habitant (77 222 33 44) dans les signalements, plus celui du rendez-vous.
+    assert.equal(stats.totals.residents, 2)
+    assert.equal(stats.totals.appointments, 1)
+    const agent = stats.agents.find((a: { name: string }) => a.name === 'Agent Agent relais')
+    assert.ok(agent.todayQuartierId)
+    assert.ok(stats.quartiers.some((q: { roundDays: number }) => q.roundDays === 1))
   })
 })

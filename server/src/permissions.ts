@@ -17,6 +17,8 @@ export const MATRIX: Record<string, Record<Module, Access>> = {
   'Services techniques':        row('full',  'none', 'none', 'none', 'read', 'none'),
   Communication:                row('read',  'none', 'none', 'full', 'full', 'none'),
   Administrateur:               row('full',  'full', 'full', 'full', 'full', 'full'),
+  // Fait les signalements à la place des habitants (route /api/relay) ; ne voit rien d'autre.
+  'Agent relais':               row('none',  'none', 'none', 'none', 'none', 'none'),
 }
 
 const NO_ACCESS = row('none', 'none', 'none', 'none', 'none', 'none')
@@ -25,6 +27,7 @@ export const accessFor = (role: string) => MATRIX[role] ?? NO_ACCESS
 /** Module d'une route de l'espace mairie, d'après son adresse. Inconnue : administration (le plus restrictif). */
 const PREFIXES: [string, Module][] = [
   ['/api/admin/reports', 'reports'],
+  ['/api/admin/relay-stats', 'reports'],
   ['/api/admin/appointments', 'appointments'],
   ['/api/admin/slots', 'agenda'],
   ['/api/admin/budget', 'participation'],

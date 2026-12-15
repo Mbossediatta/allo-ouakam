@@ -22,6 +22,7 @@ const ROLE_NAMES = [
   'Services techniques',
   'Communication',
   'Administrateur',
+  'Agent relais',
 ] as const
 
 /** Rôle de chaque profil, pour lire le tableau ; les droits eux-mêmes viennent du serveur. */
@@ -32,6 +33,7 @@ const WHO: Record<StaffRole, string> = {
   'Services techniques': 'Voirie, éclairage, assainissement',
   Communication: 'Actualités, chantiers, emploi',
   Administrateur: 'Comptes, rôles, journal',
+  'Agent relais': 'Signalements faits à la place des habitants',
 }
 
 const accountSchema = z.object({

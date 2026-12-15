@@ -5,6 +5,8 @@ import {
   BriefcaseBusiness,
   Building2,
   Eye,
+  HandHelping,
+  CalendarPlus,
   CalendarClock,
   CalendarDays,
   ChevronRight,
@@ -28,6 +30,8 @@ import {
   X,
 } from 'lucide-react'
 import { useAdminReports, useAppointments } from '@/data/queries'
+import { usePrefs } from '@/lib/prefs'
+import { RELAY_ROLE, useStartRelay } from '@/lib/relay'
 import { checkSession, getSession, signOut, type StaffSession } from '@/lib/staffAuth'
 import { AccessContext, type AccessMap, type Module } from '@/lib/permissions'
 import { UNAUTHENTICATED_EVENT } from '@/data/http'
@@ -83,6 +87,15 @@ export default function AdminRoot() {
   // On vérifie la session auprès du serveur au chargement (le cookie peut avoir expiré).
   const [session, setSession] = useState<StaffSession | null | undefined>(undefined)
   const queryClient = useQueryClient()
+  const { setRelayMode } = usePrefs()
+  useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+    const previous = link?.getAttribute('href')
+    link?.setAttribute('href', '/espace-mairie.webmanifest')
+    return () => {
+      if (link && previous) link.setAttribute('href', previous)
+    }
+  }, [])
   useEffect(() => {
     void checkSession().then(setSession)
     const expired = () => setSession(null)
@@ -93,8 +106,10 @@ export default function AdminRoot() {
   if (!session) return <StaffLogin space="admin" onSignedIn={() => { queryClient.removeQueries({ queryKey: ['admin'] }); setSession(getSession()) }} />
   const leave = () => {
     void signOut()
-    // Rien de l'espace mairie ne reste en mémoire après déconnexion.
+    // Rien de l'espace mairie ne reste en mémoire après déconnexion, et le mode agent relais s'arrête.
     queryClient.removeQueries({ queryKey: ['admin'] })
+    queryClient.removeQueries({ queryKey: ['staff-session'] })
+    setRelayMode(false)
     setSession(null)
   }
   if (session.mustChangePassword) return <ForcedPasswordChange name={session.name} onDone={setSession} onSignOut={leave} />
@@ -242,6 +257,7 @@ function Sidebar({
   onChangePassword: () => void
 }) {
   const navigate = useNavigate()
+  const startRelay = useStartRelay()
   const reports = useAdminReports(access.reports !== 'none')
   const appts = useAppointments(access.appointments !== 'none')
   const counts = {
@@ -285,7 +301,39 @@ function Sidebar({
         ))}
           </div>
         ))}
+        {/* Agent relais : ses deux démarches sont directement dans le menu. */}
+        {role === RELAY_ROLE && (
+          <div className="flex flex-col gap-1">
+            <p className="px-3 pb-1 text-[0.625rem] font-bold tracking-[0.12em] text-white/40 uppercase">Pour un habitant</p>
+            {[
+              { label: 'Nouveau signalement', icon: HandHelping, to: '/signaler' as const },
+              { label: 'Prendre un rendez-vous', icon: CalendarPlus, to: '/services/rendez-vous' as const },
+            ].map(({ label, icon: Icon, to }) => (
+              <button
+                key={to}
+                type="button"
+                onClick={() => startRelay(to)}
+                className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-left text-[0.875rem] font-medium text-white/80 transition-[background-color,color] duration-150 hover:bg-white/5 hover:text-white"
+              >
+                <Icon className="size-[1.125rem]" aria-hidden />
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </nav>
+
+      {/* Mode agent relais : l'agent remplit, sur le site public, le signalement d'un habitant sans smartphone. */}
+      {role !== RELAY_ROLE && (
+      <button
+        type="button"
+        onClick={() => startRelay()}
+        className="mt-4 flex min-h-10 items-center gap-3 rounded-xl bg-primary px-3 text-[0.8125rem] font-semibold text-white transition-colors duration-150 hover:bg-primary-dark"
+      >
+        <HandHelping className="size-[1.125rem]" aria-hidden />
+        Signaler pour un habitant
+      </button>
+      )}
 
       <div className="mt-4 flex items-center gap-2.5 border-t border-white/10 pt-4">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-bold ring-1 ring-white/10" aria-hidden>

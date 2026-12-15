@@ -217,6 +217,35 @@ const MIGRATIONS: string[] = [
   ALTER TABLE realisations ADD COLUMN video text;
   ALTER TABLE realisations ADD COLUMN video_credit text;
   `,
+
+  // 7 — l'agent qui a fait un signalement à la place d'un habitant (tableau de bord de l'agent relais).
+  `
+  ALTER TABLE reports ADD COLUMN relay_staff_id integer REFERENCES staff(id) ON DELETE SET NULL;
+  CREATE INDEX reports_relay_staff_idx ON reports(relay_staff_id) WHERE relay_staff_id IS NOT NULL;
+  `,
+
+  // 8 — agent relais : rendez-vous pris pour un habitant, habitant prévenu de la résolution,
+  // et tournée du jour (un quartier par agent et par jour).
+  `
+  ALTER TABLE appointments ADD COLUMN relay_staff_id integer REFERENCES staff(id) ON DELETE SET NULL;
+  CREATE INDEX appointments_relay_staff_idx ON appointments(relay_staff_id) WHERE relay_staff_id IS NOT NULL;
+  ALTER TABLE reports ADD COLUMN relay_notified_at timestamptz;
+  CREATE TABLE relay_rounds (
+    staff_id     integer NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+    day          text NOT NULL,
+    quartier_id  text NOT NULL REFERENCES quartiers(id) ON DELETE CASCADE,
+    PRIMARY KEY (staff_id, day)
+  );
+  CREATE INDEX relay_rounds_quartier_idx ON relay_rounds(quartier_id, day);
+  `,
+
+  // 9 — les octets des fichiers sont gardés dans la base, avec leur fiche : rien n'est perdu quand le disque
+  // du serveur est effacé (hébergement sans disque persistant), et une sauvegarde de la base suffit.
+  // Stockage EXTERNAL : sans recompression (photos, sons et vidéos le sont déjà), pour lire vite un morceau.
+  `
+  ALTER TABLE files ADD COLUMN data bytea;
+  ALTER TABLE files ALTER COLUMN data SET STORAGE EXTERNAL;
+  `,
 ]
 
 export async function migrate(db: Db) {

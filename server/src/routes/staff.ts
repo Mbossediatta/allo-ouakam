@@ -9,7 +9,7 @@ import type { Db } from '../db.js'
 import { audit, hashPassword, isValidPhone, normalizePhone, requireStaff } from '../auth.js'
 import { iso, parse } from '../validation.js'
 
-export const STAFF_ROLES = ['Maire', 'Cabinet du maire', 'Relations avec les usagers', 'Services techniques', 'Communication', 'Administrateur'] as const
+export const STAFF_ROLES = ['Maire', 'Cabinet du maire', 'Relations avec les usagers', 'Services techniques', 'Communication', 'Administrateur', 'Agent relais'] as const
 
 /** Lettres et chiffres sans caractères ambigus (0/O, 1/l) : facile à dicter au téléphone. */
 export function temporaryPassword() {

@@ -11,6 +11,7 @@ import { useMayorSlots } from '@/data/queries'
 import { useLang } from '@/hooks/useLang'
 import { formatDate, isValidPhone, normalizePhone } from '@/lib/format'
 import { usePrefs } from '@/lib/prefs'
+import { useRelayMode } from '@/lib/relay'
 import { PageAside } from '@/components/ui/PageAside'
 
 const schema = z.object({
@@ -23,6 +24,13 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 
 export default function RendezVous() {
+  // Mode agent relais : on attend que le serveur confirme la session d'agent avant d'ouvrir le formulaire.
+  const { relayMode, ready } = useRelayMode()
+  if (!ready) return <Skeleton className="container-page my-6 h-96 rounded-card" />
+  return <RendezVousForm relayMode={relayMode} />
+}
+
+function RendezVousForm({ relayMode }: { relayMode: boolean }) {
   const { t } = useTranslation()
   const { lang } = useLang()
   const { verifiedPhone } = usePrefs()
@@ -37,7 +45,7 @@ export default function RendezVous() {
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { subject: '', name: '', phone: verifiedPhone, slotId: '', consent: false },
+    defaultValues: { subject: '', name: '', phone: relayMode ? '' : verifiedPhone, slotId: '', consent: false },
   })
   const slotId = watch('slotId')
 
@@ -61,7 +69,7 @@ export default function RendezVous() {
             ref: mutation.data.reference,
             date: formatDate(mutation.data.slotId, lang, { dateStyle: 'full', timeStyle: 'short' }),
           })}
-          action={<ButtonLink to="/">{t('common.backHome')}</ButtonLink>}
+          action={relayMode ? <ButtonLink to="/admin">{t('common.relayDashboard')}</ButtonLink> : <ButtonLink to="/">{t('common.backHome')}</ButtonLink>}
         />
       </div>
     )
@@ -75,16 +83,19 @@ export default function RendezVous() {
         noValidate
         className="flex flex-col gap-5"
         onSubmit={handleSubmit((v) =>
-          mutation.mutate({ subject: v.subject, name: v.name, phone: normalizePhone(v.phone), slotId: v.slotId }),
+          mutation.mutate({ subject: v.subject, name: v.name, phone: normalizePhone(v.phone), slotId: v.slotId, relay: relayMode || undefined }),
         )}
       >
         <TextArea label={t('rdv.subject')} placeholder={t('rdv.subjectPh')} error={errors.subject?.message && t(errors.subject.message)} {...register('subject')} />
-        <TextField label={t('rdv.name')} autoComplete="name" error={errors.name?.message && t(errors.name.message)} {...register('name')} />
         <TextField
-          label={t('report.phone')}
+          label={relayMode ? t('report.relayFor') : t('rdv.name')}
+          autoComplete={relayMode ? 'off' : 'name'}
+          error={errors.name?.message && t(errors.name.message)} {...register('name')} />
+        <TextField
+          label={relayMode ? t('report.phoneRelay') : t('report.phone')}
           type="tel"
           inputMode="tel"
-          autoComplete="tel"
+          autoComplete={relayMode ? 'off' : 'tel'}
           placeholder="77 123 45 67"
           error={errors.phone?.message && t(errors.phone.message)}
           {...register('phone')}

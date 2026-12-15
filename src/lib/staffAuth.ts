@@ -57,7 +57,11 @@ export async function changePassword(current: string, next: string) {
   return checkSession()
 }
 
+/** Copie hors connexion des données de l'agent (voir vite.config.ts, cache « agent-api »). */
+const AGENT_CACHE = 'agent-api'
+
 export async function signOut() {
   remember(null)
+  if ('caches' in window) await caches.delete(AGENT_CACHE).catch(() => false)
   await http('POST', '/api/auth/logout').catch(() => undefined)
 }

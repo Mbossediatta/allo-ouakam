@@ -3,15 +3,14 @@
  * - POST /api/uploads : un habitant joint une photo ou un message vocal à son signalement. Le fichier est privé :
  *   seuls les agents connectés peuvent le lire, une fois rattaché au signalement.
  * - POST /api/admin/uploads : un agent publie un média (journal vocal…). Le fichier est public.
- * - GET /api/files/:id : lecture, avec prise en charge des plages (Safari en a besoin pour lire un son).
+ * - GET /api/files/:id : lecture, avec prise en charge des plages (Safari en a besoin pour lire un son ou une vidéo).
+ * Les octets sont dans la base (voir files.ts).
  * Le corps de la requête est le fichier brut (Content-Type image/… ou audio/…), sans formulaire multipart.
  */
-import { createReadStream } from 'node:fs'
-import { stat } from 'node:fs/promises'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { Db } from '../db.js'
 import { audit, COOKIE, requireStaff, staffFromToken } from '../auth.js'
-import { filePath, fileUrl, saveFile, sniff, type FileKind } from '../files.js'
+import { fileUrl, readBytes, saveFile, sniff, type FileKind } from '../files.js'
 import { accessFor } from '../permissions.js'
 
 const MB = 1024 * 1024
@@ -19,9 +18,9 @@ const MB = 1024 * 1024
 const LIMITS = { image: 8 * MB, audio: 6 * MB }
 const ADMIN_LIMIT = 40 * MB
 
-type FileRow = { id: string; kind: FileKind; mime: string; size: number; public: boolean; report_id: string | null }
+type FileRow = { id: string; kind: FileKind; mime: string; size: number; public: boolean; report_id: string | null; stored: boolean }
 
-export async function filesRoutes(app: FastifyInstance, { db, uploadDir }: { db: Db; uploadDir: string }) {
+export async function filesRoutes(app: FastifyInstance, { db }: { db: Db }) {
   // Le fichier arrive tel quel ; ce lecteur ne vaut que pour les routes de ce module.
   app.addContentTypeParser(/^(image|audio)\//, { parseAs: 'buffer' }, (_req, body, done) => done(null, body))
 
@@ -40,7 +39,7 @@ export async function filesRoutes(app: FastifyInstance, { db, uploadDir }: { db:
       const format = check(req.body, reply, Infinity)
       if (!format) return
       if ((req.body as Buffer).length > LIMITS[format.kind]) return reply.code(413).send({ error: 'file-too-large' })
-      const id = await saveFile(db, uploadDir, req.body as Buffer, { ...format, public: false })
+      const id = await saveFile(db, req.body as Buffer, { ...format, public: false })
       return reply.code(201).send({ id, kind: format.kind })
     },
   )
@@ -50,7 +49,7 @@ export async function filesRoutes(app: FastifyInstance, { db, uploadDir }: { db:
     admin.post('/api/admin/uploads', { bodyLimit: ADMIN_LIMIT }, async (req, reply) => {
       const format = check(req.body, reply, ADMIN_LIMIT)
       if (!format) return
-      const id = await saveFile(db, uploadDir, req.body as Buffer, { ...format, public: true, staffId: req.staff!.id })
+      const id = await saveFile(db, req.body as Buffer, { ...format, public: true, staffId: req.staff!.id })
       await audit(db, req.staff!, format.kind === 'audio' ? 'Fichier audio envoyé' : 'Image envoyée', `${Math.ceil((req.body as Buffer).length / 1024)} Ko`)
       return reply.code(201).send({ id, kind: format.kind, url: fileUrl(id) })
     })
@@ -58,7 +57,7 @@ export async function filesRoutes(app: FastifyInstance, { db, uploadDir }: { db:
 
   app.get<{ Params: { id: string } }>('/api/files/:id', async (req, reply) => {
     const [file] = /^[A-Za-z0-9_-]{24}$/.test(req.params.id)
-      ? await db.query<FileRow>(`SELECT id, kind, mime, size, public, report_id FROM files WHERE id = $1`, [req.params.id])
+      ? await db.query<FileRow>(`SELECT id, kind, mime, size, public, report_id, data IS NOT NULL AS stored FROM files WHERE id = $1`, [req.params.id])
       : []
     // Fichier d'un signalement : réservé aux agents, et seulement une fois rattaché.
     // Même réponse qu'un fichier inexistant, pour ne rien révéler.
@@ -68,9 +67,9 @@ export async function filesRoutes(app: FastifyInstance, { db, uploadDir }: { db:
     }
     if (!file || (!file.public && (!file.report_id || !(await mayReadReports())))) return reply.code(404).send({ error: 'not-found' })
 
-    const path = filePath(uploadDir, file.id)
-    const size = await stat(path).then((s) => s.size).catch(() => -1)
-    if (size < 0) return reply.code(404).send({ error: 'not-found' })
+    // Fiche sans octets : fichier d'avant la migration 9 pas encore repris (voir moveDiskFilesToDb).
+    if (!file.stored) return reply.code(404).send({ error: 'not-found' })
+    const size = file.size
 
     reply
       .header('Content-Type', file.mime)
@@ -91,8 +90,8 @@ export async function filesRoutes(app: FastifyInstance, { db, uploadDir }: { db:
         .code(206)
         .header('Content-Range', `bytes ${start}-${end}/${size}`)
         .header('Content-Length', end - start + 1)
-        .send(createReadStream(path, { start, end }))
+        .send(await readBytes(db, file.id, { start, length: end - start + 1 }))
     }
-    return reply.header('Content-Length', size).send(createReadStream(path))
+    return reply.header('Content-Length', size).send(await readBytes(db, file.id))
   })
 }

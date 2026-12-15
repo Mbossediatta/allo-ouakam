@@ -1,0 +1,23 @@
+# API Allô Ouakam sur Render (Blueprint : New > Blueprint, puis choisir ce dépôt).
+# Le site est sur Vercel, qui relaie /api vers ce service (voir vercel.json) : même site pour le navigateur,
+# donc le cookie de connexion des agents fonctionne sans réglage CORS.
+services:
+  - type: web
+    name: allo-ouakam-api
+    runtime: node
+    plan: free # présentation ; si le projet est validé, passer en « starter » (pas de mise en veille)
+    region: frankfurt
+    rootDir: server
+    # NODE_ENV=production : on demande quand même les outils de construction (TypeScript).
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health/live
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      # Chaîne de connexion Neon (avec ?sslmode=require), saisie dans Render : jamais dans le dépôt.
+      - key: DATABASE_URL
+        sync: false

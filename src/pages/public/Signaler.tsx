@@ -30,13 +30,14 @@ import {
   Waves,
   CloudUpload,
 } from 'lucide-react'
-import { Button, ButtonLink, Checkbox, PageHeader, Stepper, TextArea, TextField, cn } from '@/components/ui'
+import { Button, ButtonLink, Checkbox, PageHeader, Skeleton, Stepper, TextArea, TextField, cn } from '@/components/ui'
 import { api } from '@/data/api'
 import type { Report, ReportType } from '@/data/types'
 import { useRecorder } from '@/hooks/useRecorder'
 import { formatDuration, isValidPhone, normalizePhone } from '@/lib/format'
 import { offlineQueue } from '@/lib/offlineQueue'
 import { usePrefs } from '@/lib/prefs'
+import { useRelayMode } from '@/lib/relay'
 
 const TYPES: { type: ReportType; icon: typeof Trash2 }[] = [
   { type: 'route', icon: Construction },
@@ -59,8 +60,15 @@ const schema = (relay: boolean) =>
 type FormValues = z.infer<ReturnType<typeof schema>>
 
 export default function Signaler() {
+  // Mode agent relais : on attend que le serveur confirme la session d'agent avant d'ouvrir le formulaire.
+  const { relayMode, ready } = useRelayMode()
+  if (!ready) return <Skeleton className="container-page my-6 h-96 rounded-card" />
+  return <SignalerForm relayMode={relayMode} />
+}
+
+function SignalerForm({ relayMode }: { relayMode: boolean }) {
   const { t } = useTranslation()
-  const { relayMode, verifiedPhone } = usePrefs()
+  const { verifiedPhone } = usePrefs()
   // Depuis l'accueil (« Lampadaire en panne »…), le type arrive déjà choisi : on passe à l'étape 2.
   const [params] = useSearchParams()
   const preset = TYPES.find((x) => x.type === params.get('type'))?.type ?? null
@@ -154,7 +162,7 @@ export default function Signaler() {
   }
 
   if (mutation.isSuccess || queued)
-    return <Success report={mutation.data} queued={queued} onRestart={restart} copied={copied} setCopied={setCopied} />
+    return <Success report={mutation.data} queued={queued} relayMode={relayMode} onRestart={restart} copied={copied} setCopied={setCopied} />
 
   return (
     <div className="container-page flex flex-col gap-8">
@@ -379,12 +387,14 @@ export default function Signaler() {
 function Success({
   report,
   queued,
+  relayMode,
   onRestart,
   copied,
   setCopied,
 }: {
   report?: Report
   queued: boolean
+  relayMode: boolean
   onRestart: () => void
   copied: boolean
   setCopied: (v: boolean) => void
@@ -411,7 +421,9 @@ function Success({
         <h1 ref={ref} tabIndex={-1} className="page-title outline-none">
           {queued ? t('report.queuedHeading') : t('report.successHeading')}
         </h1>
-        <p className="text-ink-soft">{queued ? t('report.queuedText') : t('report.successText')}</p>
+        <p className="text-ink-soft">
+          {queued ? t(relayMode ? 'report.queuedTextRelay' : 'report.queuedText') : t(relayMode ? 'report.successTextRelay' : 'report.successText')}
+        </p>
       </div>
 
       {report && (
@@ -454,7 +466,12 @@ function Success({
       )}
 
       <div className="flex flex-col gap-2">
-        {report && (
+        {relayMode && (
+          <ButtonLink to="/admin" block>
+            {t('common.relayDashboard')}
+          </ButtonLink>
+        )}
+        {report && !relayMode && (
           <ButtonLink to={`/suivi/${report.trackingId}`} block>
             {t('report.track')}
           </ButtonLink>

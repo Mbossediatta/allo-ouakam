@@ -188,3 +188,51 @@ describe('mes demandes', () => {
     assert.equal((await app.inject({ method: 'POST', url: '/api/reports/mine', payload: { phone: 'abc' } })).statusCode, 400)
   })
 })
+
+describe('signalement pour un habitant (agent relais)', () => {
+  test('réservé aux agents connectés, et inscrit au journal à leur nom', async () => {
+    const payload = { ...validReport, relayFor: 'Awa Diop' }
+    const anonymous = await app.inject({ remoteAddress: '10.0.0.9', method: 'POST', url: '/api/reports', payload })
+    assert.equal(anonymous.statusCode, 403)
+    assert.equal(anonymous.json().error, 'relay-staff-only')
+
+    const { cookie } = await login()
+    const res = await app.inject({ remoteAddress: '10.0.0.9', method: 'POST', url: '/api/reports', payload, headers: { cookie: cookie! } })
+    assert.equal(res.statusCode, 201)
+    const id = res.json().trackingId as string
+    const [row] = await db.query<{ relay_for: string }>(`SELECT relay_for FROM reports WHERE tracking_id = $1`, [id])
+    assert.equal(row!.relay_for, 'Awa Diop')
+    const logged = await db.query(`SELECT 1 FROM audit WHERE action = 'Signalement fait pour un habitant' AND target = $1`, [`${id} · Awa Diop`])
+    assert.equal(logged.length, 1)
+
+    // Sans nom d'habitant, un signalement ordinaire reste ouvert à tous.
+    assert.equal((await app.inject({ remoteAddress: '10.0.0.9', method: 'POST', url: '/api/reports', payload: { ...validReport, relayFor: '  ' } })).statusCode, 201)
+  })
+})
+
+describe('santé du service (surveillance)', () => {
+  test('200 quand la base répond, aussi en HEAD', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/health' })
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.json().ok, true)
+    assert.equal(res.json().db, 'ok')
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal((await app.inject({ method: 'HEAD', url: '/api/health' })).statusCode, 200)
+  })
+
+  test('version légère, sans la base', async () => {
+    const broken: Db = { ...db, query: async () => { throw new Error('connexion perdue') } }
+    const down = await buildApp(broken, { rateLimit: false })
+    assert.equal((await down.inject({ method: 'GET', url: '/api/health/live' })).statusCode, 200)
+    await down.close()
+  })
+
+  test('503 quand la base ne répond plus', async () => {
+    const broken: Db = { ...db, query: async () => { throw new Error('connexion perdue') } }
+    const down = await buildApp(broken, { rateLimit: false })
+    const res = await down.inject({ method: 'GET', url: '/api/health' })
+    assert.equal(res.statusCode, 503)
+    assert.deepEqual(res.json(), { ok: false, db: 'down' })
+    await down.close()
+  })
+})

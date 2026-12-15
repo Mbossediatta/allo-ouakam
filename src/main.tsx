@@ -17,6 +17,7 @@ import App from './App'
 import { MotionConfig } from 'motion/react'
 import { PrefsProvider } from './lib/prefs'
 import { startSmoothScroll } from './lib/smoothScroll'
+import './lib/install'
 
 startSmoothScroll()
 

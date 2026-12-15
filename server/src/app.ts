@@ -12,8 +12,9 @@ import { participationRoutes } from './routes/participation.js'
 import { staffRoutes } from './routes/staff.js'
 import { territoryRoutes } from './routes/territory.js'
 import { filesRoutes } from './routes/files.js'
+import { relayRoutes } from './routes/relay.js'
 
-export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boolean; uploadDir?: string } = {}) {
+export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boolean } = {}) {
   const app = Fastify({
     logger: opts.logger ? { level: 'info', redact: ['req.headers.cookie', 'res.headers["set-cookie"]'] } : false,
     bodyLimit: 64 * 1024,
@@ -60,6 +61,7 @@ export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boo
   await app.register(participationRoutes, { db })
   await app.register(staffRoutes, { db })
   await app.register(territoryRoutes, { db })
-  await app.register(filesRoutes, { db, uploadDir: opts.uploadDir ?? config.uploadDir })
+  await app.register(relayRoutes, { db })
+  await app.register(filesRoutes, { db })
   return app
 }

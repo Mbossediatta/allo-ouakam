@@ -151,7 +151,7 @@ const counts = await db.transaction(async (tx) => {
       const buf = await readFile(new URL(`./photos/${n.photoFile}`, import.meta.url))
       const format = sniff(buf)
       if (format?.kind !== 'image') throw new Error(`${n.photoFile} n'est pas une image reconnue`)
-      photo = fileUrl(await saveFile(tx, config.uploadDir, buf, { ...format, public: true }))
+      photo = fileUrl(await saveFile(tx, buf, { ...format, public: true }))
     }
     await tx.query(`INSERT INTO announcements (title, body, tag, photo, published_at) VALUES ($1, $2, $3, $4, $5)`, [
       fr(n.title),
@@ -206,8 +206,8 @@ const counts = await db.transaction(async (tx) => {
   )
   if (stadiumRow && !stadiumRow.video) {
     const media = (name: string) => readFile(new URL(`./media/${name}`, import.meta.url))
-    const video = fileUrl(await saveFile(tx, config.uploadDir, await media('stade-fadiouf-ndiaye.mp4'), { kind: 'video', mime: 'video/mp4', public: true }))
-    const poster = stadiumRow.photo ?? fileUrl(await saveFile(tx, config.uploadDir, await media('stade-fadiouf-ndiaye.jpg'), { kind: 'image', mime: 'image/jpeg', public: true }))
+    const video = fileUrl(await saveFile(tx, await media('stade-fadiouf-ndiaye.mp4'), { kind: 'video', mime: 'video/mp4', public: true }))
+    const poster = stadiumRow.photo ?? fileUrl(await saveFile(tx, await media('stade-fadiouf-ndiaye.jpg'), { kind: 'image', mime: 'image/jpeg', public: true }))
     await tx.query(`UPDATE realisations SET video = $2, video_credit = $3, photo = $4 WHERE title->>'fr' = $1`, [
       stadium,
       video,

@@ -30,6 +30,7 @@ export interface ReportRow {
   created_at: Date | string
   forwarded_at: Date | string | null
   resolved_at: Date | string | null
+  relay_notified_at?: Date | string | null
   /** Pièces jointes (requête de l'espace mairie seulement). */
   photo_file?: string | null
   voice_file?: string | null
