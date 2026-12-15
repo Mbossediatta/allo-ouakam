@@ -1,0 +1,205 @@
+@import 'tailwindcss';
+
+/*
+ * Charte rouge et blanc — Mairie de Ouakam.
+ * Toutes les couleurs, polices et rayons sont définis ici, une seule fois.
+ * Les pages n'utilisent que ces jetons (bg-primary, text-ink, rounded-card…).
+ *
+ * Règles de mise en page :
+ * - espacements en multiples de 8 px (gap-2, gap-4, gap-6, gap-8 ; p-4, p-6) ;
+ * - le rouge sert à l'en-tête, aux boutons principaux et aux chiffres importants, pas aux fonds ;
+ * - une seule ombre, très légère ; pas de dégradés ; animations de 200 ms au plus.
+ */
+@theme {
+  --color-primary: #c8102e;
+  --color-primary-dark: #9b0c23;
+  --color-primary-soft: #fdecee;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f5f3;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #5c5f66;
+  --color-line: #e3e2df;
+  --color-success: #1e7f4f;
+  --color-warning: #9a5b00;
+  --color-info: #1f5fad;
+  /* Sable chaud (fonds de sections) et nuit (bandeaux sombres, pied de page) */
+  --color-sand: #f5efe6;
+  --color-sand-dark: #e9e0d2;
+  --color-night: #15171c;
+  --color-night-soft: #23262d;
+
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  /* Angles discrets : on reste du côté « document administratif ». */
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  /* Une seule ombre, réservée aux éléments posés sur une photo ou une carte. */
+  --shadow-card: 0 1px 2px rgb(21 23 28 / 0.06), 0 8px 24px -12px rgb(21 23 28 / 0.18);
+  --shadow-float: 0 24px 48px -16px rgb(21 23 28 / 0.28);
+
+  --breakpoint-sm: 375px;
+  --breakpoint-md: 600px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+
+  /* Bandeau des communiqués : défilement lent et continu. */
+  --animate-ticker: ticker 45s linear infinite;
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Squelettes de chargement : seule animation continue de l'appli. */
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-ink;
+    line-height: 1.25;
+  }
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-ticker {
+      animation: none !important;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Échelle fixe : titre de page 28/36 → 40/48, titre de section 20/28 → 24/32. */
+  /* Échelle resserrée : lisible sans « crier ». Mobile → ordinateur. */
+  .display-title {
+    @apply font-display font-bold;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.02em;
+  }
+  .page-title {
+    @apply font-display font-bold;
+    font-size: 1.625rem;
+    line-height: 2rem;
+    letter-spacing: -0.015em;
+  }
+  .section-title {
+    @apply font-display font-bold;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 1024px) {
+    .display-title {
+      font-size: 3rem;
+      line-height: 3.5rem;
+    }
+    .page-title {
+      font-size: 2.25rem;
+      line-height: 2.75rem;
+    }
+    .section-title {
+      font-size: 1.75rem;
+      line-height: 2.25rem;
+    }
+  }
+  /* Sur-titre rouge avec petit trait, au-dessus des titres de section */
+  .kicker {
+    @apply inline-flex items-center gap-2 font-semibold text-primary;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .kicker::before {
+    content: '';
+    @apply inline-block h-0.5 w-6 bg-current;
+  }
+  /* Sur-titre en petites capitales, comme sur les documents officiels. */
+  .eyebrow {
+    @apply text-ink-soft;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .container-page {
+    @apply mx-auto w-full max-w-[1180px] px-4 md:px-6 xl:px-8;
+  }
+  .caption {
+    @apply text-ink-soft;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  /* Liste de liens façon service public : lignes séparées par un filet. */
+  .row-list {
+    @apply border-y border-line;
+  }
+  .row-list > * + * {
+    @apply border-t border-line;
+  }
+  /* Retour au toucher sur les lignes cliquables. */
+  .row-link {
+    @apply flex min-h-14 items-center gap-4 py-4 transition-colors duration-150 active:bg-surface-alt;
+  }
+}
+
+/* Lenis (défilement doux sur ordinateur) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Défilement horizontal sans barre visible (carrousel, bandeau). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Leaflet : chargé uniquement par la carte (import dynamique). */
+.leaflet-container {
+  font-family: var(--font-sans);
+  border-radius: var(--radius-card);
+}

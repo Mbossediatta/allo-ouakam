@@ -1,0 +1,636 @@
+{
+  "common": {
+    "appName": "Allô Ouakam",
+    "mairie": "Mairie de Ouakam",
+    "homeLink": "Allô Ouakam, retour à l’accueil",
+    "skip": "Aller au contenu",
+    "back": "Retour",
+    "backHome": "Retour à l’accueil",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "next": "Continuer",
+    "previous": "Retour",
+    "sending": "Envoi en cours…",
+    "listen": "Écouter",
+    "pause": "Pause",
+    "audioProgress": "Progression de l’audio",
+    "audioSoon": "Audio en wolof bientôt disponible.",
+    "all": "Tous",
+    "seeAll": "Tout voir",
+    "optional": "facultatif",
+    "delete": "Supprimer",
+    "copy": "Copier le numéro",
+    "copied": "Numéro copié.",
+    "language": "Langue",
+    "stepOf": "Étape {{n}} sur {{total}}",
+    "offline": "Pas de réseau. Vos envois partiront dès le retour de la connexion.",
+    "pendingSent_one": "{{count}} signalement en attente a été envoyé.",
+    "pendingSent_other": "{{count}} signalements en attente ont été envoyés.",
+    "relayBanner": "Mode agent relais : vous remplissez pour un habitant.",
+    "relayExit": "Quitter ce mode",
+    "place": "Dakar · Sénégal",
+    "copyShort": "Copier",
+    "breadcrumb": "Fil d’Ariane"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "home": "Accueil",
+    "realisations": "Réalisations",
+    "report": "Signaler",
+    "services": "Services",
+    "me": "Mon espace",
+    "reportCta": "Signaler un problème"
+  },
+  "footer": {
+    "label": "Informations",
+    "credit": "Allô Ouakam, la plateforme citoyenne de la Mairie de Ouakam · Version de démonstration, données fictives",
+    "noSmartphone": "Pas de smartphone ? Passez à l’accueil de la mairie : un agent remplit la demande avec vous.",
+    "colServices": "Démarches",
+    "colCommune": "La commune",
+    "colInfo": "Informations"
+  },
+  "status": {
+    "done": "Terminé",
+    "ongoing": "En cours",
+    "planned": "Prévu"
+  },
+  "steps": {
+    "received": "Reçu",
+    "forwarded": "Transmis",
+    "resolved": "Réglé"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "errorTitle": "Impossible de charger ces informations",
+    "errorText": "La connexion est peut-être lente. Attendez quelques secondes, puis touchez « Réessayer ».",
+    "notFound": "Cette fiche n’existe pas ou a été retirée.",
+    "pageNotFound": "Page introuvable",
+    "pageNotFoundText": "Le lien est peut-être ancien ou mal recopié. Repartez de l’accueil, ou signalez directement votre problème.",
+    "error404": "Erreur 404"
+  },
+  "errors": {
+    "required": "Ce champ est à remplir.",
+    "min": "Écrivez quelques mots de plus.",
+    "phone": "Entrez un numéro à 9 chiffres, par exemple 77 123 45 67.",
+    "consent": "Cochez la case pour continuer.",
+    "slot": "Choisissez un créneau."
+  },
+  "home": {
+    "photoAlt": "Ouakam, la mosquée de la Divinité vue depuis la corniche",
+    "photoBrief": "Photo à fournir par la mairie : la mosquée de la Divinité et la corniche, le matin, en format paysage.",
+    "office": {
+      "open": "Mairie ouverte aujourd’hui jusqu’à 17 h",
+      "laterToday": "Mairie fermée, ouvre aujourd’hui à 8 h",
+      "closed": "Mairie fermée, réouverture {{day}} à 8 h"
+    },
+    "title": "Un problème dans votre rue ? Dites-le à la mairie.",
+    "lead": "Une photo, quelques mots ou un message vocal en wolof suffisent. Votre demande part directement au service concerné.",
+    "reportCta": "Signaler un problème",
+    "frequentTitle": "Les demandes les plus fréquentes",
+    "frequent": {
+      "eclairage": "Lampadaire en panne",
+      "dechets": "Ordures pas ramassées",
+      "route": "Route abîmée, nid-de-poule",
+      "eau": "Caniveau bouché, eaux usées"
+    },
+    "track": {
+      "title": "Vous avez déjà fait une demande ?",
+      "label": "Numéro de suivi",
+      "help": "Il est écrit dans le SMS reçu après votre signalement.",
+      "error": "Le numéro commence par OUK, par exemple OUK-2026-1457. Vérifiez le SMS.",
+      "submit": "Voir",
+      "short": "N° de suivi OUK-…"
+    },
+    "works": {
+      "title": "Les chantiers de la commune",
+      "count": {
+        "done": "terminés",
+        "ongoing": "en cours",
+        "planned": "prévus"
+      },
+      "doneOn": "terminé en {{date}}",
+      "expected": "fin prévue en {{date}}",
+      "all_one": "Voir la réalisation et la carte",
+      "all_other": "Voir les {{count}} réalisations et la carte",
+      "kicker": "Réalisations"
+    },
+    "notices": {
+      "title": "Ce qui se passe à Ouakam",
+      "journal": "Le journal de la semaine, en wolof",
+      "duration_one": "{{count}} minute",
+      "duration_other": "{{count}} minutes",
+      "empty": "Pas de communiqué cette semaine."
+    },
+    "other": {
+      "title": "Autres démarches",
+      "budgetUntil": "Vote ouvert jusqu’au {{date}}"
+    },
+    "ticker": "Communiqués",
+    "carousel": {
+      "label": "À la une à Ouakam",
+      "position": "Vue {{n}} sur {{total}}",
+      "choose": "Choisir une vue",
+      "pause": "Mettre le défilement en pause",
+      "play": "Relancer le défilement",
+      "prev": "Vue précédente",
+      "next": "Vue suivante"
+    },
+    "slides": {
+      "report": {
+        "eyebrow": "Signalement",
+        "title": "Lampadaire en panne, ordures, caniveau bouché ? Signalez-le en une minute.",
+        "link": "Faire un signalement"
+      },
+      "budget": {
+        "eyebrow": "Budget participatif",
+        "title": "Choisissez le projet à financer dans votre quartier.",
+        "titleDate": "Votez pour le projet de votre quartier avant le {{date}}.",
+        "link": "Voter"
+      },
+      "works": {
+        "eyebrow": "Travaux",
+        "title": "Les chantiers de la commune, quartier par quartier, avec leurs coûts.",
+        "link": "Voir les réalisations"
+      },
+      "jobs": {
+        "eyebrow": "Jeunes et emploi",
+        "title": "Offres d’emploi, stages et formations près de chez vous.",
+        "link": "Voir les offres"
+      }
+    },
+    "hero": {
+      "kicker": "Commune de Ouakam · Dakar",
+      "title1": "Le guichet en ligne",
+      "title2": "de la mairie de Ouakam.",
+      "lead": "Signalez un problème, suivez votre demande, votez pour votre quartier et rencontrez le maire, depuis votre téléphone."
+    },
+    "search": {
+      "label": "Rechercher une démarche",
+      "placeholder": "Que cherchez-vous ? Ex. lampadaire, rendez-vous…",
+      "submit": "Rechercher",
+      "popular": "Recherches fréquentes :",
+      "empty": "Aucun résultat. Essayez un autre mot, ou appelez la mairie."
+    },
+    "chips": {
+      "rdv": "Rendez-vous avec le maire",
+      "jobs": "Offres d’emploi"
+    },
+    "quick": {
+      "title": "Accès rapides",
+      "report": "Photo, message ou vocal, en une minute.",
+      "budget": "Votez pour un projet de votre quartier.",
+      "consult": "Donnez les 3 priorités de votre quartier.",
+      "jobs": "Emplois, stages et formations à Ouakam."
+    },
+    "report": {
+      "kicker": "Signalement"
+    },
+    "figures": {
+      "kicker": "Le mandat en chiffres",
+      "title": "Ouakam avance, quartier par quartier",
+      "works": "chantiers suivis",
+      "invested": "FCFA investis",
+      "quartiers": "quartiers",
+      "people": "habitants",
+      "more": "Voir Ouakam en chiffres",
+      "note": "Version de démonstration : chiffres calculés sur des données fictives.",
+      "done": "chantiers terminés"
+    },
+    "news": {
+      "kicker": "Actualités",
+      "radio": "Journal vocal"
+    },
+    "practical": {
+      "kicker": "Infos pratiques",
+      "title": "La mairie à votre service",
+      "visit": "Venir à la mairie",
+      "contact": "Tous les contacts",
+      "rdv": "Une question, un projet d’association ? Demandez un créneau, le cabinet vous confirme par SMS.",
+      "rdvCta": "Demander un rendez-vous",
+      "lead": "Horaires, adresse, budget de la commune et rendez-vous : l’essentiel pour vos démarches."
+    },
+    "week": {
+      "title": "Cette semaine à Ouakam",
+      "news": "Communiqué",
+      "budget": "Budget participatif",
+      "budgetDays_one": "Fin du vote dans {{count}} jour",
+      "budgetDays_other": "Fin du vote dans {{count}} jours",
+      "mayor": "Prochain rendez-vous libre avec le maire"
+    }
+  },
+  "real": {
+    "title": "Bilan des réalisations",
+    "intro": "Chaque projet avec ses preuves : photos, quartier, date et coût.",
+    "filterStatus": "Filtrer par statut",
+    "filterQuartier": "Quartier",
+    "allQuartiers": "Tous les quartiers",
+    "view": "Affichage",
+    "list": "Liste",
+    "map": "Carte",
+    "count_one": "{{count}} réalisation",
+    "count_other": "{{count}} réalisations",
+    "empty": "Aucune réalisation pour ce choix.",
+    "resetFilters": "Effacer les filtres",
+    "open": "Ouvrir la fiche",
+    "backToList": "Voir toutes les réalisations",
+    "before": "Avant",
+    "after": "Après",
+    "compareHint": "Glissez pour comparer avant et après.",
+    "quartier": "Quartier",
+    "dateDone": "Terminé le",
+    "dateExpected": "Fin prévue",
+    "cost": "Coût",
+    "partners": "Partenaires",
+    "onMap": "Emplacement sur la carte",
+    "share": "Partager sur WhatsApp",
+    "titleShort": "Les réalisations",
+    "detail": "Fiche réalisation",
+    "allStatuses": "Tous statuts",
+    "sheet": "Fiche du chantier"
+  },
+  "figures": {
+    "title": "Ouakam en chiffres",
+    "intro": "Écoles, santé, marchés et chantiers, quartier par quartier.",
+    "filter": "Afficher sur la carte",
+    "kinds": {
+      "ecole": "Écoles",
+      "sante": "Santé",
+      "marche": "Marchés",
+      "chantier": "Chantiers"
+    },
+    "byQuartier": "Données par quartier",
+    "cols": {
+      "population": "Habitants",
+      "ecoles": "Écoles",
+      "sante": "Structures de santé",
+      "santeShort": "santé"
+    },
+    "source": "Chiffres provisoires, à confirmer par la mairie."
+  },
+  "report": {
+    "title": "Signaler un problème",
+    "s1Title": "De quoi s’agit-il ?",
+    "s2Title": "Montrez-nous le problème",
+    "s3Title": "Votre numéro, pour le suivi",
+    "types": {
+      "dechets": "Déchets",
+      "eclairage": "Éclairage",
+      "route": "Voirie",
+      "eau": "Assainissement",
+      "inondation": "Inondation",
+      "securite": "Danger",
+      "bruit": "Bruit",
+      "autre": "Autre"
+    },
+    "photo": "Ajouter une photo",
+    "photoChange": "Changer la photo",
+    "photoPreview": "Votre photo",
+    "position": "Ajouter ma position",
+    "positionOk": "Position ajoutée",
+    "positionError": "Position indisponible. Dites où c’est dans le message.",
+    "message": "Message écrit",
+    "messagePlaceholder": "Ex. : devant l’école, depuis 3 jours",
+    "voice": "Message vocal",
+    "record": "Enregistrer un vocal",
+    "stop": "Arrêter",
+    "micError": "Micro indisponible. Écrivez plutôt un message.",
+    "needSomething": "Ajoutez une photo, un message ou un vocal.",
+    "phone": "Votre numéro de téléphone",
+    "phoneRelay": "Numéro de l’habitant",
+    "phoneHelp": "Pour vous envoyer le suivi. Il ne sera jamais affiché.",
+    "relayFor": "Nom de l’habitant",
+    "relayForHelp": "La personne pour qui vous faites ce signalement.",
+    "consent": "J’accepte que la mairie utilise ces informations pour traiter ma demande.",
+    "submit": "Envoyer",
+    "successTitle": "Signalement envoyé",
+    "successText": "Un SMS de confirmation vous est envoyé avec ce numéro.",
+    "track": "Suivre ma demande",
+    "newReport": "Faire un autre signalement",
+    "queuedTitle": "En attente de réseau",
+    "queuedText": "Pas de réseau pour l’instant. Il partira tout seul dès que la connexion revient.",
+    "photoHint": "(ou prendre une photo)",
+    "location": "Votre localisation",
+    "locationDefault": "Ouakam",
+    "locationFound": "Position GPS ajoutée",
+    "typeHints": {
+      "route": "Nid-de-poule, pavés arrachés, trottoir cassé",
+      "eclairage": "Lampadaire éteint ou qui clignote",
+      "dechets": "Ordures pas ramassées, dépôt sauvage",
+      "eau": "Caniveau bouché, eaux usées dans la rue",
+      "inondation": "Rue ou maison inondée après la pluie",
+      "securite": "Câble tombé, trou ouvert, mur qui menace",
+      "bruit": "Bruit répété la nuit, chantier hors horaires",
+      "autre": "Un autre problème dans l’espace public"
+    },
+    "successHeading": "La mairie a bien reçu votre demande",
+    "queuedHeading": "Votre demande est gardée sur le téléphone",
+    "receipt": "Récépissé",
+    "receiptType": "Objet",
+    "receiptDate": "Envoyé le",
+    "receiptDelay": "Votre demande est transmise au service concerné. Vous recevez un SMS à chaque étape du traitement."
+  },
+  "track": {
+    "title": "Suivi d’une demande",
+    "label": "Numéro de suivi",
+    "demo": "Pour essayer : OUK-2026-1457",
+    "search": "Voir le suivi",
+    "notFound": "Aucune demande avec ce numéro. Vérifiez-le.",
+    "waiting": "En attente",
+    "finalPhoto": "Photo du travail fait",
+    "notify": "Recevoir les nouvelles par WhatsApp",
+    "notifyText": "Bonjour, je souhaite être prévenu de l’avancée de ma demande {{id}}.",
+    "titleShort": "Suivi de ma demande",
+    "reference": "Référence : {{id}}",
+    "statusText": {
+      "received": "Votre demande est bien arrivée à la mairie.",
+      "forwarded": "Votre demande a été transmise aux services de la mairie.",
+      "resolved": "Le problème est réglé. Merci pour votre signalement !"
+    },
+    "resolutionPhotos": "Photos de la résolution",
+    "at": "à"
+  },
+  "services": {
+    "title": "Services",
+    "intro": "Ce que vous pouvez faire avec la mairie depuis votre téléphone.",
+    "rdv": {
+      "title": "Rendez-vous avec le maire",
+      "desc": "Le cabinet confirme le créneau par SMS.",
+      "short": "Rendez-vous avec le maire"
+    },
+    "budget": {
+      "title": "Budget participatif",
+      "desc": "Choisissez le projet à financer dans votre quartier.",
+      "short": "Voter pour mon quartier"
+    },
+    "consult": {
+      "title": "Consultation par quartier",
+      "desc": "Dites quelles sont les 3 priorités de votre quartier.",
+      "short": "Donner mon avis"
+    },
+    "jobs": {
+      "title": "Jeunes et économie locale",
+      "desc": "Offres d’emploi, stages, formations et artisans de Ouakam.",
+      "short": "Emploi et formations"
+    },
+    "track": {
+      "title": "Suivre une demande",
+      "desc": "Avec le numéro reçu par SMS.",
+      "short": "Suivre une demande"
+    },
+    "figures": {
+      "title": "Ouakam en chiffres",
+      "desc": "Écoles, santé et marchés, quartier par quartier.",
+      "short": "Ouakam en chiffres"
+    },
+    "contact": {
+      "title": "Contact et horaires",
+      "desc": "Adresse, téléphone et heures d’ouverture."
+    },
+    "groups": {
+      "do": "Faire une démarche",
+      "voice": "Donner mon avis",
+      "info": "M’informer"
+    },
+    "desk": {
+      "title": "Pas de smartphone, ou besoin d’aide ?",
+      "text": "Passez à l’accueil de la mairie, du lundi au vendredi de 8 h à 17 h. Un agent fait la démarche avec vous."
+    },
+    "kicker": "Démarches en ligne",
+    "open": "Commencer",
+    "report": {
+      "title": "Signaler un problème",
+      "desc": "Lampadaire, ordures, route, caniveau : en une minute."
+    }
+  },
+  "rdv": {
+    "title": "Rendez-vous avec le maire",
+    "intro": "Le cabinet du maire confirme chaque demande par SMS.",
+    "subject": "Objet du rendez-vous",
+    "subjectPh": "Ex. : projet d’association de jeunes",
+    "name": "Votre nom complet",
+    "slot": "Choisissez un créneau",
+    "day": "Jour",
+    "taken": "déjà pris",
+    "noSlots": "Aucun créneau libre pour l’instant. Revenez la semaine prochaine.",
+    "submit": "Demander le rendez-vous",
+    "successTitle": "Demande envoyée",
+    "successText": "Créneau demandé : {{date}}. Le cabinet vous confirmera par SMS. Référence : {{ref}}."
+  },
+  "budget": {
+    "title": "Budget participatif",
+    "intro": "Choisissez le projet à réaliser dans votre quartier. Le plus soutenu sera financé.",
+    "myQuartier": "Mon quartier",
+    "envelope": "Enveloppe du quartier",
+    "endsAt": "Vote ouvert jusqu’au {{date}}",
+    "projects": "Projets proposés",
+    "live": "Résultats mis à jour en direct",
+    "votes_one": "{{n}} vote",
+    "votes_other": "{{n}} votes",
+    "voted": "Mon vote",
+    "oneVote": "Un seul vote par personne et par quartier.",
+    "verifyFirst": "Pour voter, confirmez votre numéro de téléphone.",
+    "vote": "Voter",
+    "alreadyVoted": "Ce numéro a déjà voté dans ce quartier.",
+    "thanks": "Merci, votre vote est compté !",
+    "closes": "Fin du vote",
+    "projectsCount": "Projets en lice",
+    "datePending": "À définir",
+    "noProjects": "Aucun projet n’est encore proposé dans ce quartier. La campagne sera affichée dès que la mairie l’aura configurée."
+  },
+  "consult": {
+    "title": "Consultation par quartier",
+    "intro": "Quelles sont les 3 priorités de votre quartier ?",
+    "chosen_one": "{{count}} priorité choisie sur {{max}}",
+    "chosen_other": "{{count}} priorités choisies sur {{max}}",
+    "submit": "Envoyer mon avis",
+    "thanks": "Merci, votre avis est enregistré pour ce quartier.",
+    "results": "Résultats : {{quartier}}"
+  },
+  "jobs": {
+    "title": "Jeunes et économie locale",
+    "intro": "Offres d’emploi et de stage, formations et artisans de Ouakam.",
+    "offers": "Offres",
+    "directory": "Annuaire",
+    "kinds": {
+      "emploi": "Emploi",
+      "stage": "Stage",
+      "formation": "Formation"
+    },
+    "deadline": "Jusqu’au {{date}}",
+    "apply": "Postuler",
+    "register": "S’inscrire",
+    "call": "Appeler {{name}}",
+    "callShort": "Appeler"
+  },
+  "verify": {
+    "phone": "Votre numéro de téléphone",
+    "phoneHelp": "Vous recevrez un code par SMS. Pas de mot de passe.",
+    "sendCode": "Recevoir un code",
+    "code": "Code reçu par SMS",
+    "codeHelp": "Version de démonstration : le code est 1234.",
+    "verify": "Valider",
+    "badCode": "Code incorrect. Vérifiez le SMS.",
+    "changeNumber": "Changer de numéro"
+  },
+  "me": {
+    "title": "Mon espace",
+    "intro": "Entrez votre numéro pour retrouver vos demandes et vos votes.",
+    "requests": "Mes demandes",
+    "noRequests": "Aucune demande pour l’instant.",
+    "votes": "Mes votes",
+    "noVotes": "Vous n’avez pas encore voté.",
+    "settings": "Réglages",
+    "relay": "Mode agent relais",
+    "relayHelp": "Pour les agents qui remplissent les demandes à la place d’un habitant.",
+    "logout": "Changer de numéro",
+    "pending_one": "{{count}} signalement attend le réseau pour partir.",
+    "pending_other": "{{count}} signalements attendent le réseau pour partir."
+  },
+  "pages": {
+    "contact": {
+      "title": "Contact et horaires",
+      "intro": "La mairie vous accueille du lundi au vendredi.",
+      "addressLabel": "Adresse",
+      "address": "Mairie de Ouakam, route de Ouakam, Dakar",
+      "hoursLabel": "Horaires",
+      "hours": "Lundi à vendredi, 8 h – 17 h",
+      "hoursShort": "Ouvert du lundi au vendredi, 8 h – 17 h",
+      "phoneLabel": "Téléphone",
+      "emailLabel": "E-mail",
+      "sections": [
+        {
+          "h": "Sans smartphone ?",
+          "p": "Venez à l’accueil de la mairie : un agent remplit votre demande avec vous."
+        }
+      ],
+      "phone": "33 000 00 00",
+      "phoneTel": "+221330000000"
+    },
+    "help": {
+      "title": "Aide",
+      "intro": "Les réponses aux questions les plus courantes.",
+      "sections": [
+        {
+          "h": "Faut-il un compte ?",
+          "p": "Non. Pour consulter, rien n’est demandé. Pour signaler ou voter, votre numéro de téléphone suffit."
+        },
+        {
+          "h": "Comment signaler un problème ?",
+          "p": "Touchez « Signaler », choisissez le type, ajoutez une photo ou un vocal, puis votre numéro."
+        },
+        {
+          "h": "Et sans réseau ?",
+          "p": "Votre signalement est gardé sur le téléphone et part tout seul au retour du réseau."
+        },
+        {
+          "h": "Installer l’application",
+          "p": "Dans le menu du navigateur, touchez « Ajouter à l’écran d’accueil »."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "intro": "Vos données servent uniquement à traiter vos demandes.",
+      "sections": [
+        {
+          "h": "Ce que nous gardons",
+          "p": "Votre numéro, votre message, la photo et la position que vous envoyez. Rien d’autre."
+        },
+        {
+          "h": "Qui les voit",
+          "p": "Seuls les agents de la mairie qui traitent votre demande. Votre numéro n’est jamais affiché en public."
+        },
+        {
+          "h": "Vos droits",
+          "p": "Vous pouvez demander à voir, corriger ou supprimer vos données en contactant la mairie."
+        },
+        {
+          "h": "Cadre légal",
+          "p": "Loi sénégalaise sur les données personnelles. Avis de la CDP à confirmer."
+        }
+      ]
+    },
+    "legal": {
+      "title": "Mentions légales",
+      "intro": "Informations sur l’éditeur de ce site.",
+      "sections": [
+        {
+          "h": "Éditeur",
+          "p": "Mairie de Ouakam, Dakar, Sénégal."
+        },
+        {
+          "h": "Réalisation",
+          "p": "All-In-Tech."
+        },
+        {
+          "h": "Cartes",
+          "p": "Fonds de carte © contributeurs OpenStreetMap."
+        }
+      ],
+      "photosTitle": "Crédits photo",
+      "photosText": "En attendant les photos de la mairie, ce site utilise des photos de Ouakam publiées sous licence libre sur Wikimedia Commons."
+    }
+  },
+  "staff": {
+    "login": "Connexion",
+    "identifier": "Téléphone ou e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié",
+    "backPublic": "Retour au portail habitants",
+    "admin": {
+      "title": "Espace mairie",
+      "identifier": "Numéro de téléphone",
+      "intro": "Réservé aux agents, au cabinet et au maire.",
+      "soon": "Les comptes de l’espace mairie seront ouverts à l’étape 4 du projet."
+    },
+    "equipe": {
+      "title": "Espace équipe",
+      "intro": "Réservé à l’équipe de terrain. Séparé de l’espace mairie.",
+      "soon": "Les comptes de l’espace équipe seront ouverts à l’étape 5 du projet."
+    }
+  },
+  "header": {
+    "open": "Mairie ouverte aujourd’hui jusqu’à 17 h",
+    "closed": "Mairie fermée · ouverture lun.–ven. 8 h – 17 h",
+    "republic": "République du Sénégal · Ville de Dakar",
+    "openShort": "Mairie ouverte · jusqu’à 17 h",
+    "closedShort": "Mairie fermée · lun.–ven. 8 h–17 h"
+  },
+  "aside": {
+    "phoneLabel": "Pas de smartphone ? Appelez la mairie",
+    "phoneHours": "Du lundi au vendredi, de 8 h à 17 h",
+    "report": {
+      "title": "Après votre envoi",
+      "steps": [
+        "Vous recevez un numéro de suivi par SMS, du type OUK-2026-1457.",
+        "Le service concerné (voirie, éclairage, propreté…) prend en charge votre demande.",
+        "Vous êtes prévenu à chaque étape, jusqu’à la résolution."
+      ]
+    },
+    "budget": {
+      "title": "Comment voter",
+      "steps": [
+        "Choisissez votre quartier et lisez les projets proposés.",
+        "Confirmez votre numéro avec le code reçu par SMS, puis cochez un projet.",
+        "Un vote par numéro de téléphone. Les projets les plus soutenus sont financés en 2027."
+      ]
+    },
+    "consult": {
+      "title": "À quoi sert votre avis",
+      "steps": [
+        "Choisissez jusqu’à trois priorités pour votre quartier.",
+        "Les réponses sont anonymes et regroupées par quartier.",
+        "Le conseil municipal s’en sert pour préparer le budget de l’année."
+      ]
+    },
+    "rdv": {
+      "title": "Comment se passe le rendez-vous",
+      "steps": [
+        "Décrivez l’objet de votre demande et choisissez un créneau.",
+        "Le cabinet du maire confirme le rendez-vous par SMS.",
+        "Présentez-vous à la mairie avec votre pièce d’identité."
+      ]
+    }
+  }
+}
