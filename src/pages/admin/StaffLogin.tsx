@@ -214,7 +214,7 @@ export default function StaffLogin({ space, onSignedIn }: { space: 'admin' | 'eq
                   id="identifier"
                   autoComplete="username"
                   inputMode={isAdmin ? 'tel' : 'email'}
-                  placeholder={isAdmin ? '77 123 45 67' : 'prenom.nom@mairie-ouakam.sn'}
+                  placeholder={isAdmin ? '77 123 45 67' : 'prenom.nom@commune-ouakam.com'}
                   className={cn(field, errors.identifier || denied === 'credentials' ? 'border-primary' : 'border-line')}
                   aria-invalid={!!errors.identifier || denied === 'credentials' || undefined}
                   {...register('identifier')}

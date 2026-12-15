@@ -18,7 +18,7 @@ export default function InfoPage({ kind }: { kind: Kind }) {
             [t('pages.contact.addressLabel'), t('pages.contact.address'), t('pages.contact.mapUrl')],
             [t('pages.contact.hoursLabel'), t('pages.contact.hours'), undefined],
             [t('pages.contact.phoneLabel'), t('pages.contact.phone'), `tel:${t('pages.contact.phoneTel')}`],
-            [t('pages.contact.emailLabel'), 'contact@mairie-ouakam.sn', 'mailto:contact@mairie-ouakam.sn'],
+            [t('pages.contact.emailLabel'), 'contact@commune-ouakam.com', 'mailto:contact@commune-ouakam.com'],
           ].map(([label, value, href]) => (
             <div key={label} className="grid gap-1 py-4 md:grid-cols-[10rem_1fr] md:gap-4">
               <dt className="text-ink-soft">{label}</dt>
