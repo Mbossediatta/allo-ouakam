@@ -211,6 +211,12 @@ const MIGRATIONS: string[] = [
   `
   ALTER TABLE staff ADD COLUMN must_change_password boolean NOT NULL DEFAULT false;
   `,
+
+  // 6 — une vidéo pour une réalisation (fichier servi par /api/files), avec le nom de son auteur.
+  `
+  ALTER TABLE realisations ADD COLUMN video text;
+  ALTER TABLE realisations ADD COLUMN video_credit text;
+  `,
 ]
 
 export async function migrate(db: Db) {

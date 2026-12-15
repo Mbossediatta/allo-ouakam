@@ -27,6 +27,7 @@ const toAnnouncement = (a: AnnouncementRow) => ({
 type RealisationRow = {
   id: number; title: Loc; summary: Loc; quartier_id: string; status: string; date: string; cost: string | null
   partners: string[]; category: string; photo: string | null; photo_before: string | null; lat: number | null; lng: number | null
+  video: string | null; video_credit: string | null
 }
 const toRealisation = (r: RealisationRow, withCost: boolean) => ({
   id: String(r.id),
@@ -41,6 +42,8 @@ const toRealisation = (r: RealisationRow, withCost: boolean) => ({
   category: r.category,
   photo: r.photo ?? undefined,
   photoBefore: r.photo_before ?? undefined,
+  video: r.video ?? undefined,
+  videoCredit: r.video_credit ?? undefined,
   lat: r.lat ?? undefined,
   lng: r.lng ?? undefined,
 })

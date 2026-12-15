@@ -6,7 +6,7 @@ import { BeforeAfter, ButtonLink, EmptyState, ErrorState, PageHeader, Photo, Ske
 import { useQuartiers, useRealisation } from '@/data/queries'
 import { useLang } from '@/hooks/useLang'
 import { formatDate } from '@/lib/format'
-import { shareUrl } from '@/data/http'
+import { fileUrl, shareUrl } from '@/data/http'
 
 const MapView = lazy(() => import('@/components/MapView'))
 
@@ -49,7 +49,21 @@ export default function RealisationDetail() {
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-6">
           {/* Avant / après seulement avec deux vraies photos : jamais une illustration présentée comme « avant ». */}
-          {r.photo && r.photoBefore ? (
+          {r.video ? (
+            <figure className="flex flex-col gap-1.5">
+              {/* preload="none" : rien n'est téléchargé tant que l'habitant n'appuie pas sur lecture (forfaits mobiles). */}
+              <video
+                controls
+                playsInline
+                preload="none"
+                poster={fileUrl(r.photo)}
+                src={fileUrl(r.video)}
+                aria-label={l(r.title)}
+                className="aspect-video w-full rounded-card bg-black object-contain"
+              />
+              {r.videoCredit && <figcaption className="text-xs text-ink-soft">{r.videoCredit}</figcaption>}
+            </figure>
+          ) : r.photo && r.photoBefore ? (
             <BeforeAfter category={r.category} title={l(r.title)} before={r.photoBefore} after={r.photo} />
           ) : (
             <Photo category={r.category} src={r.photo} alt={l(r.title)} className="rounded-card" />

@@ -8,10 +8,11 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Db } from './db.js'
 
-export type FileKind = 'image' | 'audio'
+/** video : seulement déposée par l'import (scripts/media/), jamais par envoi : sniff ne la reconnaît pas. */
+export type FileKind = 'image' | 'audio' | 'video'
 
 /** Format reconnu d'après la signature du fichier ; null si inconnu. */
-export function sniff(buf: Buffer): { kind: FileKind; mime: string } | null {
+export function sniff(buf: Buffer): { kind: Exclude<FileKind, 'video'>; mime: string } | null {
   const at = (offset: number, ascii: string) => buf.length >= offset + ascii.length && buf.toString('latin1', offset, offset + ascii.length) === ascii
   if (buf.length < 12) return null
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { kind: 'image', mime: 'image/jpeg' }

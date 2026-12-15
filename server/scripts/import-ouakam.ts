@@ -197,6 +197,24 @@ const counts = await db.transaction(async (tx) => {
     )
     works++
   }
+  // Vidéo de présentation du stade (TikTok de @le_modou_modou_diagne, transmise par la mairie), convertie pour le web
+  // (H.264/AAC, lecture immédiate). Son image du terrain vide sert de photo du stade. Ajoutées une seule fois, sans
+  // remplacer une photo ou une vidéo mise depuis par la mairie.
+  const [stadiumRow] = await tx.query<{ photo: string | null; video: string | null }>(
+    `SELECT photo, video FROM realisations WHERE title->>'fr' = $1`,
+    [stadium],
+  )
+  if (stadiumRow && !stadiumRow.video) {
+    const media = (name: string) => readFile(new URL(`./media/${name}`, import.meta.url))
+    const video = fileUrl(await saveFile(tx, config.uploadDir, await media('stade-fadiouf-ndiaye.mp4'), { kind: 'video', mime: 'video/mp4', public: true }))
+    const poster = stadiumRow.photo ?? fileUrl(await saveFile(tx, config.uploadDir, await media('stade-fadiouf-ndiaye.jpg'), { kind: 'image', mime: 'image/jpeg', public: true }))
+    await tx.query(`UPDATE realisations SET video = $2, video_credit = $3, photo = $4 WHERE title->>'fr' = $1`, [
+      stadium,
+      video,
+      'Vidéo : @le_modou_modou_diagne (TikTok)',
+      poster,
+    ])
+  }
   if (facilities || news || works)
     await tx.query(`INSERT INTO audit (who, action, target) VALUES ($1, $2, $3)`, [
       'Import de données publiques',

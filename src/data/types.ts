@@ -65,6 +65,9 @@ export interface Realisation {
   /** Photos fournies par la mairie (WebP 16:9), facultatives tant qu'elles ne sont pas livrées. */
   photo?: string
   photoBefore?: string
+  /** Vidéo (/api/files/…, MP4 H.264) et son auteur, à afficher avec elle. */
+  video?: string
+  videoCredit?: string
   lat?: number
   lng?: number
 }
