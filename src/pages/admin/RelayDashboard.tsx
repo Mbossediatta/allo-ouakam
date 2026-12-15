@@ -11,6 +11,7 @@ import {
   HandHelping,
   Inbox,
   MapPin,
+  MessageCircle,
   Mic,
   Phone,
   Scale,
@@ -30,6 +31,7 @@ import { formatDate } from '@/lib/format'
 import { offlineQueue, PENDING_EVENT } from '@/lib/offlineQueue'
 import { useStartRelay } from '@/lib/relay'
 import { useInstall } from '@/lib/install'
+import { reportWaLink } from '@/lib/whatsapp'
 import { cn, ErrorState, Skeleton } from '@/components/ui'
 import { CountUp, StaggerItem, StaggerList } from '@/components/motion'
 import { AdminTitle, ago, reportState, StatePill } from './shared'
@@ -303,7 +305,7 @@ function ToAnnounce({ reports }: { reports: Report[] }) {
           <BellRing className="size-[1.125rem] text-success" aria-hidden />
           Bonnes nouvelles à annoncer
         </h2>
-        <p className="mt-1 text-xs text-ink-soft">Ces problèmes sont réglés. Prévenez chaque habitant par téléphone ou lors de votre passage, puis notez-le.</p>
+        <p className="mt-1 text-xs text-ink-soft">Ces problèmes sont réglés. Prévenez chaque habitant sur WhatsApp, par téléphone ou lors de votre passage, puis notez-le.</p>
       </div>
       <ul className="divide-y divide-line/80" role="list">
         {reports.map((r) => (
@@ -314,8 +316,17 @@ function ToAnnounce({ reports }: { reports: Report[] }) {
                 {t(`report.types.${r.type}`)} · <span className="font-mono text-xs">{r.trackingId}</span>
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-2 md:flex">
-            <a href={`tel:+221${r.phone}`} className="inline-flex min-h-12 items-center justify-center gap-2 md:min-h-10 rounded-xl px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-surface-alt">
+            <div className="grid grid-cols-3 gap-2 md:flex">
+            <a
+              href={reportWaLink(r, 'resolved')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-success px-3 text-sm font-semibold text-success hover:bg-success/5 md:min-h-10"
+            >
+              <MessageCircle className="size-4 shrink-0" aria-hidden />
+              WhatsApp
+            </a>
+            <a href={`tel:+221${r.phone}`} aria-label={`Appeler le ${prettyPhone(r.phone)}`} className="inline-flex min-h-12 items-center justify-center gap-2 md:min-h-10 rounded-xl px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-surface-alt">
               <Phone className="size-4" aria-hidden />
               {prettyPhone(r.phone)}
             </a>

@@ -21,11 +21,12 @@ export function AudioPlayer({
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(durationSec)
+  const [failed, setFailed] = useState(false)
 
   const toggle = () => {
     const a = audio.current
     if (!a) return
-    if (a.paused) void a.play()
+    if (a.paused) a.play().catch(() => setFailed(true))
     else a.pause()
   }
 
@@ -57,7 +58,7 @@ export function AudioPlayer({
           className="h-2 w-full cursor-pointer accent-primary disabled:cursor-not-allowed"
         />
         <p className="caption">
-          {src ? `${formatDuration(time)} / ${formatDuration(duration)}` : t('common.audioSoon')}
+          {failed ? t('common.audioFailed') : src ? `${formatDuration(time)} / ${formatDuration(duration)}` : t('common.audioSoon')}
         </p>
       </div>
       {src && (
@@ -81,13 +82,13 @@ export function ListenButton({ src }: { src?: string }) {
   const { t } = useTranslation()
   const audio = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
-  const [note, setNote] = useState(false)
+  const [note, setNote] = useState<'' | 'soon' | 'failed'>('')
 
   useEffect(() => () => audio.current?.pause(), [])
 
   const onClick = () => {
     if (!src) {
-      setNote(true)
+      setNote('soon')
       return
     }
     audio.current ??= Object.assign(new Audio(src), { onended: () => setPlaying(false) })
@@ -95,8 +96,11 @@ export function ListenButton({ src }: { src?: string }) {
       audio.current.pause()
       setPlaying(false)
     } else {
-      void audio.current.play()
       setPlaying(true)
+      audio.current.play().catch(() => {
+        setPlaying(false)
+        setNote('failed')
+      })
     }
   }
 
@@ -112,7 +116,7 @@ export function ListenButton({ src }: { src?: string }) {
       </button>
       {note && (
         <p className="caption" role="status">
-          {t('common.audioSoon')}
+          {t(note === 'failed' ? 'common.audioFailed' : 'common.audioSoon')}
         </p>
       )}
     </div>
@@ -124,15 +128,22 @@ export function VoicePill({ src, label, title, meta }: { src?: string; label: st
   const { t } = useTranslation()
   const audio = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
-  const [note, setNote] = useState(false)
+  const [note, setNote] = useState<'' | 'soon' | 'failed'>('')
   useEffect(() => () => audio.current?.pause(), [])
 
   const toggle = () => {
-    if (!src) return setNote(true)
+    if (!src) return setNote('soon')
     audio.current ??= Object.assign(new Audio(src), { onended: () => setPlaying(false) })
-    if (playing) audio.current.pause()
-    else void audio.current.play()
-    setPlaying(!playing)
+    if (playing) {
+      audio.current.pause()
+      setPlaying(false)
+      return
+    }
+    setPlaying(true)
+    audio.current.play().catch(() => {
+      setPlaying(false)
+      setNote('failed')
+    })
   }
 
   return (
@@ -153,7 +164,7 @@ export function VoicePill({ src, label, title, meta }: { src?: string; label: st
       </button>
       {note && (
         <p className="caption" role="status">
-          {t('common.audioSoon')}
+          {t(note === 'failed' ? 'common.audioFailed' : 'common.audioSoon')}
         </p>
       )}
     </div>

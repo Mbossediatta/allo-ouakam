@@ -4,12 +4,13 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Camera, ChevronRight, MapPin, Mic, Phone, Search, UserRound, X } from 'lucide-react'
+import { Camera, ChevronRight, MapPin, MessageCircle, Mic, Phone, Search, UserRound, X } from 'lucide-react'
 import { fileUrl } from '@/data/http'
 import { adminApi } from '@/data/api'
 import { useAdminReports, useQuartiers } from '@/data/queries'
 import type { Quartier, Report, ReportType } from '@/data/types'
 import { formatDate, maskPhone } from '@/lib/format'
+import { reportWaLink } from '@/lib/whatsapp'
 import { Button, cn, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { EASE } from '@/components/motion'
 import { AdminTitle, ago, DEFAULT_SERVICE, MutationFeedback, quartierName, reportState, SERVICES, STATE_LABEL, StatePill, type ReportState } from './shared'
@@ -311,7 +312,7 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
           {canEdit && state === 'service' && (
             <div className="flex flex-col gap-3">
               <label className="flex flex-col gap-1.5 text-sm font-medium">
-                Note de clôture <span className="font-normal text-ink-soft">(facultatif, envoyée à l’habitant)</span>
+                Note de clôture <span className="font-normal text-ink-soft">(facultatif, reprise dans le message WhatsApp à l’habitant)</span>
                 <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-control border border-line bg-white px-3 py-2 text-sm" placeholder="Ex. : lampadaire remplacé le 14 décembre" />
               </label>
               <Button onClick={() => resolve.mutate()} loading={resolve.isPending} variant="whatsapp" className="w-full">Marquer comme réglé</Button>
@@ -322,6 +323,18 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
               <p className="text-sm text-ink-soft">Demande clôturée.</p>
               <Button variant="secondary" onClick={() => reopen.mutate()} loading={reopen.isPending} className="min-h-10">Rouvrir</Button>
             </div>
+          )}
+          {/* WhatsApp : message déjà écrit (français et wolof) pour l'étape actuelle ; l'agent n'a plus qu'à l'envoyer. */}
+          {canEdit && (
+            <a
+              href={reportWaLink(r)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border-2 border-success bg-white px-4 text-sm font-semibold text-success transition-colors duration-150 hover:bg-success/5"
+            >
+              <MessageCircle className="size-4 shrink-0" aria-hidden />
+              {state === 'done' ? 'Annoncer la résolution sur WhatsApp' : state === 'service' ? 'Prévenir l’habitant sur WhatsApp' : 'Confirmer la réception sur WhatsApp'}
+            </a>
           )}
         </footer>
       </motion.aside>

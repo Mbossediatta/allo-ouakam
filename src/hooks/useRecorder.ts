@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
+/**
+ * Format d'enregistrement : MP4 (AAC) quand le navigateur sait le faire, car tous les téléphones le lisent,
+ * iPhone compris. Le WebM que Chrome choisit par défaut ne se lit pas sur les iPhone plus anciens.
+ */
+const PREFERRED = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus']
+const pickMime = () => PREFERRED.find((m) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(m))
+
 /** Enregistrement d'un message vocal (MediaRecorder). */
 export function useRecorder() {
   const [recording, setRecording] = useState(false)
@@ -21,10 +28,11 @@ export function useRecorder() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const chunks: Blob[] = []
-      const r = new MediaRecorder(stream)
+      const mimeType = pickMime()
+      const r = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
       r.ondataavailable = (e) => chunks.push(e.data)
       r.onstop = () => {
-        const b = new Blob(chunks, { type: r.mimeType })
+        const b = new Blob(chunks, { type: (r.mimeType || mimeType || 'audio/webm').split(';')[0] })
         setBlob(b)
         setUrl(URL.createObjectURL(b))
         stream.getTracks().forEach((tr) => tr.stop())

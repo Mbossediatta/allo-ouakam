@@ -1,3 +1,4 @@
+import { MAIRIE_WHATSAPP, waLink } from '@/lib/whatsapp'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -71,7 +72,8 @@ function ReportTimeline({ report }: { report: Report }) {
   const { lang } = useLang()
   const current = [...report.steps].reverse().find((s) => s.date)!
   const resolved = current.step === 'resolved'
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(t('track.notifyText', { id: report.trackingId }))}`
+  // Écrire à la mairie, numéro de suivi compris : l'agent qui répond retrouve la demande.
+  const whatsapp = waLink(MAIRIE_WHATSAPP, t('track.notifyText', { id: report.trackingId }))
   const when = (iso: string) =>
     `${formatDate(iso, lang, { day: '2-digit', month: '2-digit', year: 'numeric' })} ${t('track.at')} ${formatDate(iso, lang, { hour: '2-digit', minute: '2-digit' })}`
 

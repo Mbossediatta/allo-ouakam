@@ -78,6 +78,11 @@ export async function filesRoutes(app: FastifyInstance, { db }: { db: Db }) {
       // Un fichier ne peut jamais s'exécuter comme une page.
       .header('Content-Security-Policy', "default-src 'none'; sandbox")
       .header('Cache-Control', file.public ? 'public, max-age=31536000, immutable' : 'private, no-store')
+      // Le relais de Vercel garde une seule réponse par adresse, sans tenir compte du morceau demandé :
+      // il servait à tout le monde les 2 octets que le téléphone demande d'abord (« bytes=0-1 »),
+      // et l'audio comme la vidéo ne se lisaient plus. Seul le navigateur garde le fichier.
+      .header('CDN-Cache-Control', 'no-store')
+      .header('Vercel-CDN-Cache-Control', 'no-store')
 
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '')
     if (range && (range[1] || range[2])) {
