@@ -41,6 +41,7 @@ export function SiteSearch() {
       { to: '/services/consultation', label: t('services.consult.title'), hint: t('services.consult.desc'), words: 'avis consultation priorite quartier sondage' },
       { to: '/services/emploi', label: t('services.jobs.short'), hint: t('services.jobs.desc'), words: 'emploi travail stage formation jeunes artisan metier job' },
       { to: '/realisations', label: t('real.titleShort'), hint: t('real.intro'), words: 'realisations travaux chantier projet bilan ecole sante route' },
+      { to: '/actualites', label: t('news.title'), hint: t('news.intro'), words: 'actualites actualite nouvelles infos communique evenement sport' },
       { to: '/ouakam-en-chiffres', label: t('services.figures.title'), hint: t('services.figures.desc'), words: 'chiffres carte ecole sante marche population statistiques' },
       { to: '/contact', label: t('pages.contact.title'), hint: t('services.contact.desc'), words: 'contact horaires adresse telephone mairie ouvert' },
       { to: '/aide', label: t('pages.help.title'), hint: t('pages.help.intro'), words: 'aide question comment compte installer' },

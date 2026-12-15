@@ -102,14 +102,12 @@ export const api = {
     const photoId = photo ? (await uploadFile<{ id: string }>('/api/uploads', await shrinkPhoto(photo))).id : undefined
     const voiceId = voice ? (await uploadFile<{ id: string }>('/api/uploads', voice)).id : undefined
     const created = await http<Report>('POST', '/api/reports', { ...input, photoId, voiceId })
-    // Copie sur ce téléphone pour « Mon espace » : l'habitant garde son propre message.
-    const mine: Report = { ...created, ...input, hasPhoto: !!photo, hasVoice: !!voice }
-    store.set('reports', [mine, ...store.get<Report[]>('reports', [])])
-    return mine
+    // Rien n’est gardé sur le téléphone : « Mon espace » relit les demandes dans la base de la mairie.
+    return { ...created, ...input, hasPhoto: !!photo, hasVoice: !!voice }
   },
   report: (trackingId: string) => http<Report>('GET', `/api/reports/${id(trackingId.trim())}`),
-  /** Signalements envoyés depuis ce téléphone. Le serveur ne les donnera qu'après vérification du numéro par SMS. */
-  myReports: (phone: string) => wait(store.get<Report[]>('reports', []).filter((r) => r.phone === phone), 0),
+  /** Demandes d’un numéro, lues dans la base (état à jour). Le numéro part dans le corps, jamais dans l’adresse. */
+  myReports: (phone: string) => http<Report[]>('POST', '/api/reports/mine', { phone }),
 
   // ---------- Vérification par code (simulée : pas encore de fournisseur SMS) ----------
   sendCode: (_phone: string) => wait(true, 600),

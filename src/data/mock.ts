@@ -6,7 +6,8 @@
  */
 import type { Priority } from './types'
 
-export const OUAKAM_CENTER: [number, number] = [14.7225, -17.4915]
+/** Centre des cartes : la mairie de Ouakam (avenue Cheikh Anta Diop). */
+export const OUAKAM_CENTER: [number, number] = [14.72151, -17.49166]
 
 export const PRIORITIES: Priority[] = [
   { id: 'proprete', label: { fr: 'Propreté', wo: 'Set' }, icon: 'Trash2' },

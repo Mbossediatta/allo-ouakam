@@ -39,7 +39,7 @@
   },
   "footer": {
     "label": "Xibaar",
-    "credit": "Platform dëkkandoo yu Méeri Ouakam · Version démonstration, done yi du dëgg"
+    "credit": "Allô Ouakam, platform dëkkandoo yu Méeri Ouakam"
   },
   "status": {
     "done": "Jeex na",
@@ -324,7 +324,7 @@
       "title": "Jokkoo ak waxtu",
       "intro": "Méeri bi dina la teeru altine ba àjjuma.",
       "addressLabel": "Adrees",
-      "address": "Méeri Ouakam, route de Ouakam, Dakar",
+      "address": "Méeri Ouakam, avenue Cheikh Anta Diop, Dakar",
       "hoursLabel": "Waxtu yi",
       "hours": "Altine ba àjjuma, 8 h – 17 h",
       "hoursShort": "Ubbi na altine ba àjjuma, 8 h – 17 h",
@@ -422,6 +422,8 @@
   "news": {
     "detail": "Xibaar",
     "share": "Séddale ci WhatsApp",
-    "open": "Xibaar"
+    "open": "Xibaar",
+    "title": "Xibaar",
+    "all": "Xibaar yépp"
   }
 }

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, CloudUpload, HandHelping, Languages, LogOut, ShieldCheck } from 'lucide-react'
+import { ChevronRight, CloudUpload, HandHelping, Languages, LogOut, MapPin, ShieldCheck } from 'lucide-react'
 import { Card, EmptyState, PageHeader, PhoneVerify, Skeleton, cn } from '@/components/ui'
-import { useMyReports, useMyVotes } from '@/data/queries'
+import { useMyReports, useMyVotes, useQuartiers } from '@/data/queries'
+import type { Report } from '@/data/types'
 import { useLang } from '@/hooks/useLang'
 import { formatDate, maskPhone } from '@/lib/format'
 import { offlineQueue } from '@/lib/offlineQueue'
@@ -14,7 +15,12 @@ export default function MonEspace() {
   const { verifiedPhone, setVerifiedPhone, relayMode, setRelayMode } = usePrefs()
   const reports = useMyReports(verifiedPhone)
   const votes = useMyVotes(verifiedPhone)
+  const { data: quartiers } = useQuartiers()
   const pending = offlineQueue.list().length
+  // Les demandes viennent de la base de la mairie : leur état est toujours à jour.
+  const myReports = reports.data ?? []
+  const lastStep = (r: Report) => [...r.steps].reverse().find((s) => s.date)?.step ?? 'received'
+  const resolved = myReports.filter((r) => lastStep(r) === 'resolved').length
 
   return (
     <div className="container-page flex flex-col gap-8 [&>*:not(.page-hero)]:max-w-3xl">
@@ -48,16 +54,33 @@ export default function MonEspace() {
             </button>
           </div>
 
+          {/* Résumé en un coup d'œil */}
+          <dl className="grid grid-cols-3 gap-3">
+            {[
+              [t('me.statRequests'), myReports.length],
+              [t('me.statResolved'), resolved],
+              [t('me.statVotes'), votes.data?.length ?? 0],
+            ].map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse gap-1 rounded-card bg-white p-4 ring-1 ring-line">
+                <dt className="text-sm text-ink-soft">{label}</dt>
+                <dd className="font-display text-2xl leading-none font-extrabold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
           <section aria-labelledby="my-requests" className="flex flex-col gap-3">
-            <h2 id="my-requests" className="section-title">
-              {t('me.requests')}
-            </h2>
+            <div className="flex flex-col gap-1">
+              <h2 id="my-requests" className="section-title">
+                {t('me.requests')}
+              </h2>
+              <p className="caption">{t('me.thisPhone')}</p>
+            </div>
             {reports.isPending ? (
               <Skeleton className="h-24 rounded-card" />
-            ) : reports.data?.length ? (
+            ) : myReports.length ? (
               <ul className="row-list">
-                {reports.data.map((r) => {
-                  const last = [...r.steps].reverse().find((s) => s.date)!
+                {myReports.map((r) => {
+                  const last = { step: lastStep(r) }
                   return (
                     <li key={r.trackingId}>
                       <Link
@@ -103,8 +126,12 @@ export default function MonEspace() {
             {votes.data?.length ? (
               <ul className="row-list">
                 {votes.data.map((p) => (
-                  <li key={p.id} className="py-4 font-medium">
-                    {l(p.title)}
+                  <li key={p.id} className="flex flex-col gap-0.5 py-4">
+                    <span className="font-medium">{l(p.title)}</span>
+                    <span className="caption flex items-center gap-1">
+                      <MapPin className="size-3.5 text-primary" aria-hidden />
+                      {quartiers?.find((q) => q.id === p.quartierId)?.name}
+                    </span>
                   </li>
                 ))}
               </ul>

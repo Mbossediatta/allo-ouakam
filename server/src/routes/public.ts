@@ -37,6 +37,19 @@ export async function publicRoutes(app: FastifyInstance, { db }: { db: Db }) {
     return rows.map(toQuartier)
   })
 
+  // « Mon espace » : les demandes d'un numéro, lues dans la base (donc à jour, et sur n'importe quel téléphone).
+  // Mêmes protections que « mes votes » : numéro dans le corps, essais limités, et seulement la fiche publique
+  // (type, numéro de suivi, état) : ni message, ni position, ni téléphone.
+  // ⚠ Tant que le numéro n'est pas vérifié par SMS, quelqu'un qui connaît un numéro voit la liste de ses demandes.
+  app.post('/api/reports/mine', { config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const parsed = z.object({ phone: z.string().refine(isValidPhone, 'invalid-phone') }).safeParse(req.body)
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid-phone' })
+    const rows = await db.query<ReportRow>(`SELECT * FROM reports WHERE phone = $1 ORDER BY created_at DESC LIMIT 50`, [
+      normalizePhone(parsed.data.phone),
+    ])
+    return rows.map(toPublicReport)
+  })
+
   // Envoi d'un signalement : limité pour éviter les envois en rafale.
   app.post('/api/reports', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
     const parsed = reportInput.safeParse(req.body)

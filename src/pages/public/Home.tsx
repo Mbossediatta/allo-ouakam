@@ -375,7 +375,8 @@ function KeyFigures() {
     { value: done, label: t('home.figures.done'), format: (n: number) => String(Math.round(n)) },
     { value: quartiers?.length ?? 0, label: t('home.figures.quartiers'), format: (n: number) => String(Math.round(n)) },
     { value: people, label: t('home.figures.people'), format: (n: number) => formatNumber(Math.round(n / 100) * 100, lang) },
-  ]
+    // Un chiffre pas encore renseigné (0) ne s'affiche pas : « 0 habitants » ferait croire à une erreur.
+  ].filter((f) => f.value > 0)
 
   return (
     <section aria-labelledby="figures-title" className="relative mt-12 overflow-hidden bg-primary text-white lg:mt-16">
@@ -398,7 +399,7 @@ function KeyFigures() {
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+        <dl className={cn('grid grid-cols-2 gap-x-6 gap-y-5', figures.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
           {figures.map((f, n) => (
             <Reveal key={f.label} delay={n * 0.08} className="flex flex-col-reverse gap-1 border-l-2 border-white/30 pl-3 lg:pl-4">
               <dt className="text-xs text-white/80 lg:text-sm">{f.label}</dt>
@@ -434,7 +435,8 @@ function News() {
         <ErrorState onRetry={() => void news.refetch()} />
       ) : (
         <StaggerList className="grid gap-4 lg:grid-cols-3 lg:gap-5">
-          {news.data.map((n, i) => {
+          {/* La grande carte et les trois à côté ; les autres sur la page Actualités. */}
+          {news.data.slice(0, 4).map((n, i) => {
             const big = i === 0
             return (
               <StaggerItem key={n.id} className={cn(big && 'lg:col-span-2 lg:row-span-3')}>
@@ -480,6 +482,13 @@ function News() {
           )}
         </StaggerList>
       )}
+      <Link
+        to="/actualites"
+        className="group mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-night px-6 font-semibold text-white transition-colors hover:bg-primary"
+      >
+        {t('news.all')}
+        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+      </Link>
     </section>
   )
 }
@@ -491,6 +500,7 @@ function Works() {
   const { data, isPending, isError, refetch } = useRealisations()
   const [ref, api] = useEmblaCarousel({ align: 'start', containScroll: 'trimSnaps' })
   const [edges, setEdges] = useState({ prev: false, next: true })
+  const few = (data?.length ?? 0) <= 3
 
   useEffect(() => {
     if (!api) return
@@ -527,7 +537,7 @@ function Works() {
   return (
     <section aria-labelledby="works-title" className="mt-16 bg-sand py-14 lg:mt-20 lg:py-20">
       <div className="container-page">
-        <SectionHead kicker={t('home.works.kicker')} title={t('home.works.title')} id="works-title" action={arrows} />
+        <SectionHead kicker={t('home.works.kicker')} title={t('home.works.title')} id="works-title" action={few ? undefined : arrows} />
         {isPending ? (
           <div className="flex gap-6 overflow-hidden" role="status" aria-label={t('states.loading')}>
             {[0, 1, 2].map((n) => (
@@ -536,6 +546,15 @@ function Works() {
           </div>
         ) : isError ? (
           <ErrorState onRetry={() => void refetch()} />
+        ) : few ? (
+          // Peu de chantiers : une grille pleine plutôt qu'un carrousel à moitié vide.
+          <ul className="grid gap-4 py-2 sm:grid-cols-2 lg:grid-cols-3">
+            {data.map((r) => (
+              <li key={r.id} className="min-w-0">
+                <RealisationCard r={r} />
+              </li>
+            ))}
+          </ul>
         ) : (
           <div ref={ref} className="overflow-hidden">
             <ul className="flex gap-4 py-2">
@@ -555,7 +574,7 @@ function Works() {
             {t('home.works.all', { count: data?.length ?? 0 })}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
-          <div className="md:hidden">{arrows}</div>
+          {!few && <div className="md:hidden">{arrows}</div>}
         </div>
       </div>
     </section>
@@ -585,7 +604,12 @@ function Practical() {
           <ul className="flex flex-col gap-3 text-[0.9375rem]">
             <li className="flex gap-3">
               <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              {t('pages.contact.address')}
+              <span>
+                {t('pages.contact.address')}{' '}
+                <a href={t('pages.contact.mapUrl')} target="_blank" rel="noopener noreferrer" className="font-semibold whitespace-nowrap text-primary hover:underline">
+                  {t('pages.contact.mapLabel')}
+                </a>
+              </span>
             </li>
             <li className="flex gap-3">
               <Clock className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />

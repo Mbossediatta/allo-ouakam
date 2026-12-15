@@ -168,3 +168,23 @@ describe('partage des actualités', () => {
     assert.equal(unknown.statusCode, 302)
   })
 })
+
+describe('mes demandes', () => {
+  test('lues dans la base par numéro, sans message, position ni téléphone ; état à jour', async () => {
+    const phone = '78 555 44 33'
+    const created = (await app.inject({ method: 'POST', url: '/api/reports', payload: { ...validReport, phone } })).json()
+    const { cookie } = await login()
+    await app.inject({ method: 'POST', url: `/api/admin/reports/${created.trackingId}/resolve`, payload: { note: '' }, headers: { cookie: cookie! } })
+
+    const mine = (await app.inject({ method: 'POST', url: '/api/reports/mine', payload: { phone: '+221785554433' } })).json()
+    assert.equal(mine.length, 1)
+    assert.equal(mine[0].trackingId, created.trackingId)
+    assert.equal(mine[0].message, '')
+    assert.equal(mine[0].phone, '')
+    assert.equal(mine[0].position, undefined)
+    assert.ok(mine[0].steps.find((s: { step: string; date?: string }) => s.step === 'resolved')?.date, 'état réglé visible')
+
+    assert.deepEqual((await app.inject({ method: 'POST', url: '/api/reports/mine', payload: { phone: '780000001' } })).json(), [])
+    assert.equal((await app.inject({ method: 'POST', url: '/api/reports/mine', payload: { phone: 'abc' } })).statusCode, 400)
+  })
+})

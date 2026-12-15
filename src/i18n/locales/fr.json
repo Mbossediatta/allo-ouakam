@@ -43,7 +43,7 @@
   },
   "footer": {
     "label": "Informations",
-    "credit": "Allô Ouakam, la plateforme citoyenne de la Mairie de Ouakam · Version de démonstration, données fictives",
+    "credit": "Allô Ouakam, la plateforme citoyenne de la Mairie de Ouakam",
     "noSmartphone": "Pas de smartphone ? Passez à l’accueil de la mairie : un agent remplit la demande avec vous.",
     "colServices": "Démarches",
     "colCommune": "La commune",
@@ -488,14 +488,18 @@
     "relayHelp": "Pour les agents qui remplissent les demandes à la place d’un habitant.",
     "logout": "Changer de numéro",
     "pending_one": "{{count}} signalement attend le réseau pour partir.",
-    "pending_other": "{{count}} signalements attendent le réseau pour partir."
+    "pending_other": "{{count}} signalements attendent le réseau pour partir.",
+    "statRequests": "Demandes",
+    "statResolved": "Réglées",
+    "statVotes": "Votes",
+    "thisPhone": "Les demandes envoyées avec votre numéro, et leur état à jour."
   },
   "pages": {
     "contact": {
       "title": "Contact et horaires",
       "intro": "La mairie vous accueille du lundi au vendredi.",
       "addressLabel": "Adresse",
-      "address": "Mairie de Ouakam, route de Ouakam, Dakar",
+      "address": "Mairie de Ouakam, avenue Cheikh Anta Diop, Dakar",
       "hoursLabel": "Horaires",
       "hours": "Lundi à vendredi, 8 h – 17 h",
       "hoursShort": "Ouvert du lundi au vendredi, 8 h – 17 h",
@@ -507,8 +511,10 @@
           "p": "Venez à l’accueil de la mairie : un agent remplit votre demande avec vous."
         }
       ],
-      "phone": "33 000 00 00",
-      "phoneTel": "+221330000000"
+      "phone": "77 677 06 06",
+      "phoneTel": "+221776770606",
+      "mapLabel": "Itinéraire",
+      "mapUrl": "https://maps.app.goo.gl/rRbJ3zgpMAQkqy8s7"
     },
     "help": {
       "title": "Aide",
@@ -640,6 +646,10 @@
   "news": {
     "detail": "Actualité",
     "share": "Partager sur WhatsApp",
-    "open": "Lire l’actualité"
+    "open": "Lire l’actualité",
+    "title": "Actualités",
+    "intro": "Toute l’actualité de la commune de Ouakam.",
+    "all": "Toutes les actualités",
+    "empty": "Aucune actualité pour le moment."
   }
 }

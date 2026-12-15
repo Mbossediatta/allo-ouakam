@@ -15,7 +15,7 @@ export default function InfoPage({ kind }: { kind: Kind }) {
       {kind === 'contact' && (
         <dl className="row-list">
           {[
-            [t('pages.contact.addressLabel'), t('pages.contact.address'), undefined],
+            [t('pages.contact.addressLabel'), t('pages.contact.address'), t('pages.contact.mapUrl')],
             [t('pages.contact.hoursLabel'), t('pages.contact.hours'), undefined],
             [t('pages.contact.phoneLabel'), t('pages.contact.phone'), `tel:${t('pages.contact.phoneTel')}`],
             [t('pages.contact.emailLabel'), 'contact@mairie-ouakam.sn', 'mailto:contact@mairie-ouakam.sn'],
@@ -24,7 +24,11 @@ export default function InfoPage({ kind }: { kind: Kind }) {
               <dt className="text-ink-soft">{label}</dt>
               <dd className="font-semibold">
                 {href ? (
-                  <a href={href} className="text-primary underline underline-offset-4">
+                  <a
+                    href={href}
+                    {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                    className="text-primary underline underline-offset-4"
+                  >
                     {value}
                   </a>
                 ) : (

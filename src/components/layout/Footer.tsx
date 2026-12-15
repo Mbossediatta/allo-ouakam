@@ -19,6 +19,7 @@ export function Footer() {
       title: t('footer.colCommune'),
       links: [
         ['/realisations', t('real.titleShort')],
+        ['/actualites', t('news.title')],
         ['/services/budget', t('services.budget.title')],
         ['/services/consultation', t('services.consult.title')],
         ['/ouakam-en-chiffres', t('services.figures.title')],
