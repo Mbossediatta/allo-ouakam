@@ -53,3 +53,10 @@ export async function uploadFile<T>(path: string, file: Blob): Promise<T> {
 
 /** Adresse d'un fichier servi par l'API (/api/files/…), y compris quand l'API est sur un autre domaine. */
 export const fileUrl = (url: string | undefined) => (url?.startsWith('/api/') ? BASE + url : url)
+
+/**
+ * Lien à partager sur WhatsApp ou Facebook : il passe par une page du serveur qui donne l'aperçu
+ * (titre, texte, photo), puis renvoie vers la page du site.
+ */
+export const shareUrl = (kind: 'actualites' | 'realisations', id: string) =>
+  `${BASE || location.origin}/api/partage/${kind}/${encodeURIComponent(id)}`

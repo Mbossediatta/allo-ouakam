@@ -453,7 +453,12 @@ function News() {
                         {formatDate(n.date, lang, { day: 'numeric', month: 'long' })}
                       </time>
                     </p>
-                    <h3 className={cn('font-display font-bold tracking-tight', big ? 'text-xl lg:text-2xl' : 'text-base leading-6')}>{l(n.title)}</h3>
+                    <h3 className={cn('font-display font-bold tracking-tight', big ? 'text-xl lg:text-2xl' : 'text-base leading-6')}>
+                      {/* Toute la carte est cliquable ; le lien reste le titre, pour les lecteurs d'écran. */}
+                      <Link to={`/actualites/${n.id}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-primary">
+                        {l(n.title)}
+                      </Link>
+                    </h3>
                     <p className={cn('text-ink-soft', !big && 'line-clamp-2 text-sm')}>{l(n.body)}</p>
                   </div>
                 </article>

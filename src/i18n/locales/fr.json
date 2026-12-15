@@ -636,5 +636,10 @@
         "Présentez-vous à la mairie avec votre pièce d’identité."
       ]
     }
+  },
+  "news": {
+    "detail": "Actualité",
+    "share": "Partager sur WhatsApp",
+    "open": "Lire l’actualité"
   }
 }

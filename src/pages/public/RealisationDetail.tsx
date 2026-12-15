@@ -6,6 +6,7 @@ import { BeforeAfter, ButtonLink, EmptyState, ErrorState, PageHeader, Photo, Ske
 import { useQuartiers, useRealisation } from '@/data/queries'
 import { useLang } from '@/hooks/useLang'
 import { formatDate } from '@/lib/format'
+import { shareUrl } from '@/data/http'
 
 const MapView = lazy(() => import('@/components/MapView'))
 
@@ -37,7 +38,7 @@ export default function RealisationDetail() {
     )
 
   const quartier = quartiers?.find((q) => q.id === r.quartierId)?.name ?? ''
-  const shareText = `${l(r.title)} — ${t('common.mairie')}\n${location.href}`
+  const shareText = `${l(r.title)} — ${t('common.mairie')}\n${shareUrl('realisations', r.id)}`
 
   return (
     <article className="container-page flex flex-col gap-8">

@@ -10,6 +10,8 @@ export const useRealisation = (id: string) =>
 export const useFacilities = () => useQuery({ queryKey: ['facilities'], queryFn: api.facilities })
 export const useQuartierStats = () => useQuery({ queryKey: ['quartierStats'], queryFn: api.quartierStats })
 export const useAnnouncements = () => useQuery({ queryKey: ['announcements'], queryFn: api.announcements })
+export const useAnnouncement = (id: string) =>
+  useQuery({ queryKey: ['announcement', id], queryFn: () => api.announcement(id), retry: false })
 export const useVoiceJournal = () => useQuery({ queryKey: ['voiceJournal'], queryFn: api.voiceJournal })
 export const useJobs = () => useQuery({ queryKey: ['jobs'], queryFn: api.jobs })
 export const useArtisans = () => useQuery({ queryKey: ['artisans'], queryFn: api.artisans })

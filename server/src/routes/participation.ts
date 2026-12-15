@@ -141,11 +141,15 @@ export async function participationRoutes(app: FastifyInstance, { db }: { db: Db
     return { ok: true }
   })
 
-  app.get<{ Querystring: { phone?: string } }>('/api/budget/my-votes', async (req, reply) => {
-    if (!req.query.phone || !isValidPhone(req.query.phone)) return reply.code(400).send({ error: 'invalid-phone' })
+  // Le numéro voyage dans le corps (jamais dans l'adresse, qui finit dans les journaux) et les essais sont
+  // limités : on ne peut pas passer des numéros en revue pour savoir qui a voté pour quoi.
+  // ⚠ Tant que le numéro n'est pas vérifié par SMS, quelqu'un qui connaît un numéro voit encore son vote.
+  app.post('/api/budget/my-votes', { config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const v = parse(z.object({ phone: z.string().refine(isValidPhone, 'invalid-phone') }), req.body, reply)
+    if (!v) return
     const rows = await db.query<ProjectRow>(
       `${PROJECTS_WITH_VOTES} WHERE p.id IN (SELECT project_id FROM budget_votes WHERE phone = $1)`,
-      [normalizePhone(req.query.phone)],
+      [normalizePhone(v.phone)],
     )
     return rows.map(toProject)
   })

@@ -93,6 +93,7 @@ export const api = {
   realisations: () => http<Realisation[]>('GET', '/api/realisations'),
   realisation: (rid: string) => http<Realisation>('GET', `/api/realisations/${id(rid)}`),
   announcements: () => http<Announcement[]>('GET', '/api/announcements'),
+  announcement: (aid: string) => http<Announcement>('GET', `/api/announcements/${id(aid)}`),
   jobs: () => http<JobOffer[]>('GET', '/api/jobs'),
 
   // ---------- Signalements ----------
@@ -126,7 +127,8 @@ export const api = {
   // ---------- Budget participatif ----------
   budget: (quartierId: string) => http<{ campaign: BudgetCampaign; projects: BudgetProject[] }>('GET', `/api/budget/${id(quartierId)}`),
   vote: (phone: string, projectId: string) => http<{ ok: true }>('POST', '/api/budget/votes', { phone, projectId }).then(() => true),
-  myVotes: (phone: string) => http<BudgetProject[]>('GET', `/api/budget/my-votes?phone=${id(phone)}`),
+  // Le numéro part dans le corps de la demande, jamais dans l'adresse.
+  myVotes: (phone: string) => http<BudgetProject[]>('POST', '/api/budget/my-votes', { phone }),
 
   // ---------- Consultation ----------
   consultationResults: (quartierId: string) => http<ConsultationResult>('GET', `/api/consultation/${id(quartierId)}`),

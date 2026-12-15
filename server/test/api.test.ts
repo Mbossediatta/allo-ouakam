@@ -146,3 +146,25 @@ describe('espace mairie', () => {
     assert.equal((await app.inject({ method: 'POST', url: '/api/admin/reports/OUK-0000-0/forward', headers: { cookie }, payload: { service: 'Voirie' } })).statusCode, 404)
   })
 })
+
+describe('partage des actualités', () => {
+  test('une actualité se lit seule ; sa page de partage donne un aperçu sûr et renvoie vers le site', async () => {
+    const [a] = await db.query<{ id: number }>(
+      `INSERT INTO announcements (title, body, tag, photo) VALUES ($1, $2, $3, $4) RETURNING id`,
+      [{ fr: 'Victoire <script>alert(1)</script> "pirogues"', wo: '' }, { fr: 'Bravo & merci', wo: '' }, null, '/api/files/abcdefghijklmnopqrstuvwx'],
+    )
+    assert.equal((await app.inject({ method: 'GET', url: `/api/announcements/${a!.id}` })).json().body.fr, 'Bravo & merci')
+    assert.equal((await app.inject({ method: 'GET', url: '/api/announcements/999999' })).statusCode, 404)
+
+    const res = await app.inject({ method: 'GET', url: `/api/partage/actualites/${a!.id}`, headers: { host: 'ouakam.test' } })
+    assert.equal(res.statusCode, 200)
+    assert.match(res.headers['content-type'] as string, /^text\/html/)
+    assert.ok(!res.body.includes('<script>'), 'le titre est échappé')
+    assert.ok(res.body.includes('Victoire &lt;script&gt;alert(1)&lt;/script&gt; &quot;pirogues&quot;'))
+    assert.ok(res.body.includes(`url=http://ouakam.test/actualites/${a!.id}`))
+    assert.ok(res.body.includes('content="http://ouakam.test/api/files/abcdefghijklmnopqrstuvwx"'))
+
+    const unknown = await app.inject({ method: 'GET', url: '/api/partage/actualites/abc' })
+    assert.equal(unknown.statusCode, 302)
+  })
+})

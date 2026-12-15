@@ -8,6 +8,7 @@ import type { Db } from '../db.js'
 import { audit, requireStaff } from '../auth.js'
 import { day, iso, localized, parse, today } from '../validation.js'
 import { FILE_URL } from '../files.js'
+import { sendSharePage } from '../share.js'
 
 type Loc = { fr: string; wo: string }
 
@@ -113,12 +114,36 @@ export async function contentRoutes(app: FastifyInstance, { db }: { db: Db }) {
   app.get('/api/announcements', async () =>
     (await db.query<AnnouncementRow>(`SELECT * FROM announcements ORDER BY published_at DESC LIMIT 50`)).map(toAnnouncement),
   )
+  const findAnnouncement = async (raw: string) => {
+    const id = Number(raw)
+    return Number.isInteger(id) ? (await db.query<AnnouncementRow>(`SELECT * FROM announcements WHERE id = $1`, [id]))[0] : undefined
+  }
+  const findRealisation = async (raw: string) => {
+    const id = Number(raw)
+    return Number.isInteger(id) ? (await db.query<RealisationRow>(`SELECT * FROM realisations WHERE id = $1`, [id]))[0] : undefined
+  }
+  app.get<{ Params: { id: string } }>('/api/announcements/:id', async (req, reply) => {
+    const a = await findAnnouncement(req.params.id)
+    return a ? toAnnouncement(a) : reply.code(404).send({ error: 'not-found' })
+  })
+
+  // Liens à partager (WhatsApp, Facebook…) : aperçu avec titre, texte et photo, puis la vraie page.
+  app.get<{ Params: { id: string } }>('/api/partage/actualites/:id', async (req, reply) => {
+    const a = await findAnnouncement(req.params.id)
+    if (!a) return reply.redirect('/', 302)
+    return sendSharePage(req, reply, { path: `/actualites/${a.id}`, title: a.title.fr, description: a.body.fr, photo: a.photo })
+  })
+  app.get<{ Params: { id: string } }>('/api/partage/realisations/:id', async (req, reply) => {
+    const r = await findRealisation(req.params.id)
+    if (!r) return reply.redirect('/realisations', 302)
+    return sendSharePage(req, reply, { path: `/realisations/${r.id}`, title: r.title.fr, description: r.summary.fr, photo: r.photo })
+  })
+
   app.get('/api/realisations', async () =>
     (await db.query<RealisationRow>(`SELECT * FROM realisations ORDER BY date DESC, id DESC`)).map((r) => toRealisation(r, false)),
   )
   app.get<{ Params: { id: string } }>('/api/realisations/:id', async (req, reply) => {
-    const id = Number(req.params.id)
-    const [r] = Number.isInteger(id) ? await db.query<RealisationRow>(`SELECT * FROM realisations WHERE id = $1`, [id]) : []
+    const r = await findRealisation(req.params.id)
     return r ? toRealisation(r, false) : reply.code(404).send({ error: 'not-found' })
   })
   // Le portail ne montre que les offres encore ouvertes.

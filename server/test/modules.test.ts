@@ -127,7 +127,9 @@ describe('budget participatif et consultation', () => {
     assert.equal((await call('POST', '/api/budget/votes', { phone: '771112233', projectId }, false)).statusCode, 200)
     assert.equal((await call('POST', '/api/budget/votes', { phone: '+221 77 111 22 33', projectId }, false)).json().error, 'already-voted')
     assert.equal((await call('GET', '/api/budget/mbenguene', undefined, false)).json().projects[0].votes, 1)
-    assert.equal((await call('GET', '/api/budget/my-votes?phone=771112233', undefined, false)).json()[0].id, projectId)
+    assert.equal((await call('POST', '/api/budget/my-votes', { phone: '771112233' }, false)).json()[0].id, projectId)
+    // L'ancienne adresse, qui mettait le numéro dans l'URL, n'existe plus.
+    assert.equal((await call('GET', '/api/budget/my-votes?phone=771112233', undefined, false)).statusCode, 404)
     assert.equal((await call('DELETE', `/api/admin/budget/projects/${projectId}`)).json().error, 'has-votes')
   })
 

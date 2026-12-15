@@ -6,6 +6,7 @@ import Home from '@/pages/public/Home'
 // Chaque écran est chargé à la demande : la page d'accueil reste légère en 3G.
 const Realisations = lazy(() => import('@/pages/public/Realisations'))
 const RealisationDetail = lazy(() => import('@/pages/public/RealisationDetail'))
+const ActualiteDetail = lazy(() => import('@/pages/public/ActualiteDetail'))
 const Chiffres = lazy(() => import('@/pages/public/Chiffres'))
 const Signaler = lazy(() => import('@/pages/public/Signaler'))
 const Suivi = lazy(() => import('@/pages/public/Suivi'))
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'realisations', element: <Realisations />, handle: { title: 'real.titleShort' } },
       { path: 'realisations/:id', element: <RealisationDetail />, handle: { title: 'real.detail', back: true } },
+      { path: 'actualites/:id', element: <ActualiteDetail />, handle: { title: 'news.detail', back: true } },
       { path: 'ouakam-en-chiffres', element: <Chiffres />, handle: { title: 'figures.title', back: true } },
       { path: 'signaler', element: <Signaler />, handle: { title: 'nav.report' } },
       { path: 'suivi/:id?', element: <Suivi />, handle: { title: 'track.titleShort', back: true } },
