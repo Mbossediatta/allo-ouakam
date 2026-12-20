@@ -406,6 +406,11 @@
     "report": {
       "title": "Signaler un problème",
       "desc": "Lampadaire, ordures, route, caniveau : en une minute."
+    },
+    "aids": {
+      "title": "Aides et financements",
+      "desc": "Aide Tabaski, soutien à un projet : déposez votre demande en ligne.",
+      "short": "Aides et financements"
     }
   },
   "rdv": {
@@ -467,6 +472,79 @@
     "register": "S’inscrire",
     "call": "Appeler {{name}}",
     "callShort": "Appeler"
+  },
+  "aids": {
+    "title": "Aides et financements",
+    "intro": "Les aides de la mairie (Tabaski, rentrée scolaire…) et le soutien à vos projets. Déposez votre demande en ligne, sans vous déplacer.",
+    "open": "Aides ouvertes",
+    "noneOpen": "Aucune aide ouverte pour l’instant",
+    "noneOpenText": "Les aides (Tabaski, rentrée scolaire, Korité…) sont annoncées ici dès leur ouverture. Revenez bientôt.",
+    "kinds": {
+      "aide": "Aide",
+      "financement": "Financement"
+    },
+    "deadline": "Dépôt jusqu’au {{date}}",
+    "amount": "Montant : {{amount}}",
+    "documents": "Pièces à fournir",
+    "apply": "Déposer ma demande",
+    "free": {
+      "title": "Un projet à financer ?",
+      "text": "Activité, association, GIE ou situation difficile : demandez le soutien de la mairie. Chaque demande est étudiée.",
+      "cta": "Demander un financement"
+    },
+    "follow": "Déjà déposé une demande ?",
+    "followLink": "Suivez-la dans Mon espace",
+    "reference": "Référence",
+    "sentOn": "Envoyée le",
+    "mine": "Mes demandes d’aide",
+    "noneMine": "Aucune demande d’aide pour l’instant.",
+    "answer": "Réponse de la mairie",
+    "status": {
+      "received": "Reçue",
+      "review": "En étude",
+      "accepted": "Acceptée",
+      "refused": "Non retenue"
+    },
+    "categories": {
+      "projet": "Projet ou activité (commerce, atelier, GIE…)",
+      "association": "Association, groupement de jeunes ou de femmes",
+      "social": "Situation difficile (santé, scolarité, deuil…)",
+      "autre": "Autre"
+    },
+    "form": {
+      "short": "Déposer une demande",
+      "titleFree": "Demander un financement",
+      "introProgram": "Remplissez le formulaire. La mairie étudie chaque dossier et vous répond dans Mon espace.",
+      "introFree": "Décrivez votre projet ou votre situation. La mairie étudie chaque demande et vous répond dans Mon espace.",
+      "category": "Pour quoi ?",
+      "choose": "Choisissez…",
+      "projectTitle": "Titre de votre demande",
+      "projectTitlePh": "Ex. : atelier de couture",
+      "amount": "Montant demandé (FCFA)",
+      "amountPh": "Ex. : 500000",
+      "amountError": "Indiquez un montant en FCFA.",
+      "quartier": "Votre quartier",
+      "messageProgram": "Votre situation",
+      "messageProgramPh": "Ex. : nombre de personnes au foyer, situation de la famille…",
+      "messageFree": "Expliquez votre demande",
+      "messageFreePh": "À quoi servira l’argent, qui en profitera…",
+      "photos": "Photos de vos papiers",
+      "photosHint": "Carte d’identité, certificat de résidence, devis… Jusqu’à 3 photos.",
+      "addPhoto": "Ajouter une photo",
+      "removePhoto": "Retirer la photo {{n}}",
+      "photoAlt": "Pièce jointe {{n}}",
+      "voiceHint": "Vous pouvez aussi expliquer de vive voix, en wolof ou en français.",
+      "explainError": "Écrivez quelques mots ou enregistrez un message vocal.",
+      "submit": "Envoyer ma demande",
+      "closed": "Cette aide n’est plus ouverte",
+      "closedText": "La date limite est passée ou le dépôt des dossiers est fermé.",
+      "alreadyApplied": "Ce numéro a déjà déposé une demande pour cette aide.",
+      "sendError": "La demande n’a pas pu partir. Vérifiez la connexion, puis réessayez.",
+      "successTitle": "Demande envoyée",
+      "successText": "La mairie étudie votre dossier. Sa réponse s’affichera dans Mon espace, avec le numéro indiqué.",
+      "successTextRelay": "Le dossier est arrivé à la mairie. Donnez la référence à l’habitant.",
+      "followCta": "Voir dans Mon espace"
+    }
   },
   "verify": {
     "phone": "Votre numéro de téléphone",
@@ -644,6 +722,14 @@
         "Décrivez l’objet de votre demande et choisissez un créneau.",
         "Le cabinet du maire vous recontacte pour confirmer le rendez-vous.",
         "Présentez-vous à la mairie avec votre pièce d’identité."
+      ]
+    },
+    "aids": {
+      "title": "Comment ça se passe",
+      "steps": [
+        "Remplissez le formulaire et joignez la photo de vos papiers.",
+        "Vous recevez une référence, du type AIDE-2026-12345 : notez-la.",
+        "La mairie étudie votre dossier et vous répond dans Mon espace."
       ]
     }
   },

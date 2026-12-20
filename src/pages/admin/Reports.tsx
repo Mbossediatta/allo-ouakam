@@ -65,7 +65,7 @@ export default function Reports() {
       <AdminTitle title="Signalements" intro="Transmettez chaque demande au service concerné, puis clôturez-la une fois réglée. L’habitant est prévenu à chaque étape." />
 
       {/* Filtres : une seule rangée */}
-      <div className="flex flex-col gap-3 rounded-card bg-white p-3 ring-1 ring-line">
+      <div className="flex flex-col gap-3 rounded-2xl bg-white shadow-sm p-3 ring-1 ring-line">
         <div role="tablist" aria-label="Statut" className="flex gap-1 overflow-x-auto no-scrollbar">
           {STATES.map((s) => (
             <button
@@ -111,7 +111,7 @@ export default function Reports() {
       ) : rows.length === 0 ? (
         <EmptyState title="Aucun signalement" text="Aucun signalement ne correspond à ces filtres." />
       ) : (
-        <div className="overflow-hidden rounded-card bg-white ring-1 ring-line">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
           <table className="w-full table-fixed text-left text-sm md:table-auto">
             <thead className="hidden border-b border-line bg-surface-alt text-xs text-ink-soft md:table-header-group">
               <tr>

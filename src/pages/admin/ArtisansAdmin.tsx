@@ -52,7 +52,7 @@ export default function ArtisansAdmin() {
       ) : data.length === 0 ? (
         <EmptyState title="L’annuaire est vide" text="Ajoutez un premier artisan avec le bouton « Nouvel artisan »." />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card bg-white ring-1 ring-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
           {data.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <div className="min-w-0 flex-1">

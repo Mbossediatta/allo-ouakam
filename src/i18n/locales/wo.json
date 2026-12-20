@@ -421,6 +421,11 @@
     "report": {
       "title": "Yégle ab jafe-jafe",
       "desc": "Lamp, mbalit, yoon, kanaal : ci benn simili."
+    },
+    "aids": {
+      "title": "Ndimbal ak jàppale",
+      "desc": "Ndimbalu Tabaski, jàppale ngir sa projet : yónneel sa laaj.",
+      "short": "Ndimbal ak jàppale"
     }
   },
   "rdv": {
@@ -482,6 +487,79 @@
     "register": "Bind sa tur",
     "call": "Woo {{name}}",
     "callShort": "Woo"
+  },
+  "aids": {
+    "title": "Ndimbal ak jàppale",
+    "intro": "Ndimbal yi méeri bi di joxe (Tabaski, ubbiku lekool…) ak jàppale ngir say projet. Yónneel sa laaj ci internet, te doo dem fenn.",
+    "open": "Ndimbal yi ubbeeku",
+    "noneOpen": "Amul benn ndimbal bu ubbeeku léegi",
+    "noneOpenText": "Ndimbal yi (Tabaski, ubbiku lekool, Korite…) dinañu leen fi yégle su ñu ubbeekoo. Délluseel fi.",
+    "kinds": {
+      "aide": "Ndimbal",
+      "financement": "Jàppale xaalis"
+    },
+    "deadline": "Yónnee ba {{date}}",
+    "amount": "Xaalis bi : {{amount}}",
+    "documents": "Kayit yi nga war a indi",
+    "apply": "Yónnee sama laaj",
+    "free": {
+      "title": "Am nga projet bu soxla xaalis ?",
+      "text": "Liggéey, mbootaay, GIE walla jafe-jafe : laajal méeri bi mu jàppale la. Dañuy seet laaj bu nekk.",
+      "cta": "Laaj jàppale"
+    },
+    "follow": "Yónnee nga ab laaj ba noppi ?",
+    "followLink": "Toppal ko ci Sama béreb",
+    "reference": "Référence",
+    "sentOn": "Yónnee nañu ko",
+    "mine": "Sama laaji ndimbal",
+    "noneMine": "Yónneegoo benn laaj ndimbal.",
+    "answer": "Tontu méeri bi",
+    "status": {
+      "received": "Agsi na",
+      "review": "Ñu ngi koy seet",
+      "accepted": "Nangu nañu ko",
+      "refused": "Nanguwuñu ko"
+    },
+    "categories": {
+      "projet": "Projet walla liggéey (njaay, atelier, GIE…)",
+      "association": "Mbootaay, kurélu ndaw ñi walla jigéen ñi",
+      "social": "Jafe-jafe (wér-gi-yaram, lekool, dee…)",
+      "autre": "Leneen"
+    },
+    "form": {
+      "short": "Yónnee ab laaj",
+      "titleFree": "Laaj jàppale xaalis",
+      "introProgram": "Fesal formulaire bi. Méeri bi dina seet laaj bu nekk te tontu la ci Sama béreb.",
+      "introFree": "Waxal sa projet walla sa jafe-jafe. Méeri bi dina seet laaj bu nekk te tontu la ci Sama béreb.",
+      "category": "Lu mu jëm ?",
+      "choose": "Tànnal…",
+      "projectTitle": "Turu sa laaj",
+      "projectTitlePh": "Misaal : atelier couture",
+      "amount": "Xaalis bi nga laaj (FCFA)",
+      "amountPh": "Misaal : 500000",
+      "amountError": "Bindal xaalis bi ci FCFA.",
+      "quartier": "Sa gox",
+      "messageProgram": "Sa nekkin",
+      "messageProgramPh": "Misaal : ñaata nit ñoo nekk ci kër gi, sa nekkin…",
+      "messageFree": "Leeralal sa laaj",
+      "messageFreePh": "Lan la xaalis bi di def, ñan ñoo ciy jariñu…",
+      "photos": "Nataalu say kayit",
+      "photosHint": "Kart didantite, certificat de résidence, devis… Ba 3 nataal.",
+      "addPhoto": "Yokk ab nataal",
+      "removePhoto": "Far nataal {{n}}",
+      "photoAlt": "Kayit {{n}}",
+      "voiceHint": "Mën nga leeral ci sa baat, ci wolof walla ci faranse.",
+      "explainError": "Bindal ay baat walla nga def ab kàddu.",
+      "submit": "Yónnee sama laaj",
+      "closed": "Ndimbal bii ubbeekul ba tey",
+      "closedText": "Bés bi jeex na walla tëj nañu ko.",
+      "alreadyApplied": "Nimero bii yónnee na laaj ci ndimbal bii ba noppi.",
+      "sendError": "Laaj bi demul. Seetal connexion bi, te jéemaat.",
+      "successTitle": "Laaj bi dem na",
+      "successText": "Méeri bi dina seet sa laaj. Tontu bi dina feeñ ci Sama béreb, ak nimero bi nga bind.",
+      "successTextRelay": "Laaj bi agsi na ci méeri bi. Joxeel nit ki référence bi.",
+      "followCta": "Xool ko ci Sama béreb"
+    }
   },
   "verify": {
     "phone": "Sa nimero telefon",
@@ -668,6 +746,14 @@
         "Waxal lu sa laaj jëm te tànn ab waxtu.",
         "Cabinet meer bi dina la woo ngir dëggal rendez-vous bi.",
         "Ñëwal ci méeri bi ak sa kayitu dundu."
+      ]
+    },
+    "aids": {
+      "title": "Naka lay doxe",
+      "steps": [
+        "Fesal formulaire bi te yokk nataalu say kayit.",
+        "Dinga jot ab référence, niki AIDE-2026-12345 : bindal ko.",
+        "Méeri bi dina seet sa laaj te tontu la ci Sama béreb."
       ]
     }
   },

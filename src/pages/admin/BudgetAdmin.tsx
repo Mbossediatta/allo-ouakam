@@ -107,7 +107,7 @@ export default function BudgetAdmin() {
             const campaign = data.campaigns.find((item) => item.quartierId === quartier.id)
 
             return (
-              <section key={quartier.id} aria-labelledby={`b-${quartier.id}`} className="flex flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+              <section key={quartier.id} aria-labelledby={`b-${quartier.id}`} className="flex flex-col gap-3 rounded-2xl bg-white shadow-sm p-4 ring-1 ring-line">
                 <header className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h2 id={`b-${quartier.id}`} className="font-display text-base font-bold">{quartier.name}</h2>

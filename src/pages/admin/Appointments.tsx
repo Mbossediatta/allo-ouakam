@@ -62,7 +62,7 @@ export default function Appointments() {
         <StaggerList className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {list.map((a) => (
             <StaggerItem key={a.reference} className="min-w-0">
-              <article className="flex h-full flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+              <article className="flex h-full flex-col gap-3 rounded-2xl bg-white shadow-sm p-4 ring-1 ring-line">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid w-14 shrink-0 place-items-center rounded-lg bg-sand py-1.5 text-center leading-tight">

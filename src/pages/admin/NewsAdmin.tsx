@@ -68,7 +68,7 @@ export default function NewsAdmin() {
       <AdminTitle title="Actualités" intro="Les communiqués publiés ici apparaissent aussitôt sur la page d’accueil du portail." />
 
       <div className={canEdit ? 'grid gap-4 lg:grid-cols-[1fr_1.1fr]' : 'grid gap-4'}>
-        {canEdit && <form noValidate onSubmit={handleSubmit((v) => publish.mutate(v))} className="flex flex-col gap-4 self-start rounded-card bg-white p-5 ring-1 ring-line">
+        {canEdit && <form noValidate onSubmit={handleSubmit((v) => publish.mutate(v))} className="flex flex-col gap-4 self-start rounded-2xl bg-white shadow-sm p-5 ring-1 ring-line lg:sticky lg:top-5">
           <h2 className="font-display text-base font-bold">Nouveau communiqué</h2>
           <MutationFeedback error={publish.error} success={publish.isSuccess ? 'Communiqué publié sur la page d’accueil.' : undefined} />
           <TextField label="Titre" placeholder="Ex. : Coupure d’eau mardi matin" error={errors.title?.message} {...register('title')} />
@@ -104,7 +104,7 @@ export default function NewsAdmin() {
           <Button type="submit" loading={publish.isPending} className="w-full">Publier</Button>
         </form>}
 
-        <section aria-labelledby="published" className="rounded-card bg-white ring-1 ring-line">
+        <section aria-labelledby="published" className="rounded-2xl bg-white shadow-sm ring-1 ring-line">
           <h2 id="published" className="border-b border-line px-4 py-3 font-display text-base font-bold">En ligne</h2>
           {news.isError ? (
             <div className="p-4"><ErrorState onRetry={() => void news.refetch()} /></div>

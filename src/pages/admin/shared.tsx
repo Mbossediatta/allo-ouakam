@@ -1,4 +1,6 @@
-import { ArrowRightLeft, CircleAlert, CircleCheck, Inbox } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
+import { ArrowRightLeft, CircleAlert, CircleCheck, Inbox, type LucideIcon } from 'lucide-react'
+import { NAV } from './nav'
 import type { Quartier, Report, ReportType } from '@/data/types'
 import { cn } from '@/components/ui'
 
@@ -72,15 +74,35 @@ export function ago(iso: string): string {
   return rtf.format(-Math.round(h / 24), 'day')
 }
 
-/** Titre de page de l'espace mairie. */
-export function AdminTitle({ title, intro, children }: { title: string; intro?: string; children?: React.ReactNode }) {
+/** Titre de page de l'espace mairie : bandeau sombre, icône et rubrique tirées du menu. */
+export function AdminTitle({ title, intro, children, icon }: { title: string; intro?: string; children?: React.ReactNode; icon?: LucideIcon }) {
+  const { pathname } = useLocation()
+  const item = NAV.flatMap(({ group, items }) => items.map((i) => ({ ...i, group }))).find((i) => i.to === pathname)
+  const Icon = icon ?? item?.icon
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="font-display text-2xl leading-tight font-bold tracking-tight">{title}</h1>
-        {intro && <p className="mt-1 max-w-3xl text-sm leading-6 text-ink-soft">{intro}</p>}
+    <header className="relative isolate overflow-hidden rounded-3xl bg-night px-5 py-6 text-white shadow-card sm:px-7">
+      <div aria-hidden className="absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-primary/30 blur-3xl" />
+      <div aria-hidden className="absolute -bottom-32 left-1/4 -z-10 size-72 rounded-full bg-info/15 blur-3xl" />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 opacity-[0.06]"
+        style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '22px 22px' }}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-4">
+          {Icon && (
+            <span className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15 sm:grid">
+              <Icon className="size-6" aria-hidden />
+            </span>
+          )}
+          <div className="min-w-0">
+            {item?.group && <p className="mb-1 text-[0.6875rem] font-bold tracking-[0.12em] text-white/50 uppercase">{item.group}</p>}
+            <h1 className="font-display text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">{title}</h1>
+            {intro && <p className="mt-1.5 max-w-3xl text-sm leading-6 text-white/70">{intro}</p>}
+          </div>
+        </div>
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </header>
   )
 }

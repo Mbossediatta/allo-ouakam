@@ -58,6 +58,7 @@ describe('matrice des rôles', () => {
     assert.equal(moduleOf('/api/admin/reports/:id/forward'), 'reports')
     assert.equal(moduleOf('/api/admin/slots/toggle'), 'agenda')
     assert.equal(moduleOf('/api/admin/voice-journals/:id'), 'contents')
+    assert.equal(moduleOf('/api/admin/aids/requests/:reference/status'), 'aids')
     assert.equal(moduleOf('/api/admin/reportsX'), 'admin', 'pas de faux préfixe')
     assert.equal(moduleOf('/api/admin/nouveau-module'), 'admin')
   })
@@ -77,6 +78,7 @@ describe('matrice des rôles', () => {
       ['/api/admin/slots', 'agenda'],
       ['/api/admin/budget', 'participation'],
       ['/api/admin/realisations', 'contents'],
+      ['/api/admin/aids/requests', 'aids'],
       ['/api/admin/audit', 'admin'],
     ]
     for (const role of STAFF_ROLES) {
@@ -111,6 +113,21 @@ describe('matrice des rôles', () => {
       app.inject({ method: 'POST', url: '/api/admin/uploads', payload: mp3, headers: { cookie: cookies[role]!, 'content-type': 'audio/mpeg' } })
     assert.equal((await upload('Services techniques')).statusCode, 403)
     assert.equal((await upload('Communication')).statusCode, 201)
+  })
+
+  test('aides : les dossiers et leurs photos restent aux agents qui les instruisent', async () => {
+    const quartierId = (await app.inject({ method: 'GET', url: '/api/quartiers' })).json()[0].id
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(60)])
+    const photo = (await app.inject({ method: 'POST', url: '/api/uploads', payload: jpeg, headers: { 'content-type': 'image/jpeg' } })).json().id
+    const dossier = { name: 'Awa Ba', phone: '77 888 99 00', quartierId, category: 'social', projectTitle: 'Soins', amount: 40000, message: 'Hospitalisation.', photoIds: [photo] }
+    assert.equal((await app.inject({ method: 'POST', url: '/api/aids/requests', payload: dossier })).statusCode, 201)
+    const url = `/api/files/${photo}`
+    assert.equal((await as('Relations avec les usagers', 'GET', url)).statusCode, 200)
+    assert.equal((await as('Services techniques', 'GET', url)).statusCode, 404, 'voit les signalements, pas les aides')
+    assert.equal((await as('Communication', 'GET', url)).statusCode, 404)
+    const program = { kind: 'aide', title: { fr: 'Aide Tabaski' }, description: { fr: 'Moutons.' }, deadline: '2099-01-01' }
+    assert.equal((await as('Communication', 'POST', '/api/admin/aids/programs', program)).statusCode, 403)
+    assert.equal((await as('Cabinet du maire', 'POST', '/api/admin/aids/programs', program)).statusCode, 201)
   })
 
   test('comptes et quartiers : maire et administrateurs seulement', async () => {

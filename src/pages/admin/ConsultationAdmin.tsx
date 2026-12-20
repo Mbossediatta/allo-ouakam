@@ -30,7 +30,7 @@ export default function ConsultationAdmin() {
         intro={`${formatNumber(total, 'fr')} choix exprimés. Chaque habitant choisit jusqu’à trois priorités. Réponses anonymes.`}
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <section aria-labelledby="c-all" className="min-w-0 self-start rounded-card bg-white p-4 ring-1 ring-line">
+        <section aria-labelledby="c-all" className="min-w-0 self-start rounded-2xl bg-white shadow-sm p-4 ring-1 ring-line lg:sticky lg:top-5">
           <h2 id="c-all" className="font-display text-base font-bold">Toute la commune</h2>
           <p className="mb-4 text-xs text-ink-soft">Nombre de fois où chaque priorité a été choisie</p>
           <HBars rows={overall} unit="choix" label="Priorités pour toute la commune" />
@@ -43,7 +43,7 @@ export default function ConsultationAdmin() {
               .slice(0, 3)
             const sum = Object.values(totals).reduce((s, v) => s + v, 0)
             return (
-              <section key={q.id} className="rounded-card bg-white p-4 ring-1 ring-line">
+              <section key={q.id} className="rounded-2xl bg-white shadow-sm p-4 ring-1 ring-line">
                 <h2 className="flex items-baseline justify-between gap-2 font-display text-sm font-bold">
                   {q.name}
                   <span className="font-sans text-xs font-normal text-ink-soft">{formatNumber(sum, 'fr')} choix</span>

@@ -197,14 +197,27 @@ export function SegmentBar({ segments, unit }: { segments: Segment[]; unit: stri
 }
 
 /** Anneau de progression pour un taux (0–1), le chiffre au centre. */
-export function Ring({ value, size = 112, color = BLUE, label }: { value: number; size?: number; color?: string; label: string }) {
+export function Ring({
+  value,
+  size = 112,
+  color = BLUE,
+  label,
+  onDark,
+}: {
+  value: number
+  size?: number
+  color?: string
+  label: string
+  /** Sur fond sombre : piste et chiffre clairs. */
+  onDark?: boolean
+}) {
   const r = size / 2 - 8
   const c = 2 * Math.PI * r
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (
     <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} role="img" aria-label={`${label} : ${pct} %`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" className="stroke-surface-alt" strokeWidth={10} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" className={onDark ? 'stroke-white/15' : 'stroke-surface-alt'} strokeWidth={10} />
         <motion.circle
           cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={10} strokeLinecap="round"
           strokeDasharray={c}
@@ -214,7 +227,10 @@ export function Ring({ value, size = 112, color = BLUE, label }: { value: number
           transition={{ duration: 1, ease: EASE }}
         />
       </svg>
-      <span className="absolute font-display text-2xl font-bold tabular-nums text-ink">{pct}<span className="text-sm font-semibold text-ink-soft"> %</span></span>
+      <span className={`absolute font-display text-2xl font-bold tabular-nums ${onDark ? 'text-white' : 'text-ink'}`}>
+        {pct}
+        <span className={`text-sm font-semibold ${onDark ? 'text-white/70' : 'text-ink-soft'}`}> %</span>
+      </span>
     </div>
   )
 }

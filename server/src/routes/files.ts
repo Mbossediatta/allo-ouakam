@@ -1,7 +1,7 @@
 /**
  * Envoi et lecture des fichiers.
- * - POST /api/uploads : un habitant joint une photo ou un message vocal à son signalement. Le fichier est privé :
- *   seuls les agents connectés peuvent le lire, une fois rattaché au signalement.
+ * - POST /api/uploads : un habitant joint une photo ou un message vocal à son signalement ou à son dossier d'aide.
+ *   Le fichier est privé : seuls les agents du module concerné peuvent le lire, une fois rattaché.
  * - POST /api/admin/uploads : un agent publie un média (journal vocal…). Le fichier est public.
  * - GET /api/files/:id : lecture, avec prise en charge des plages (Safari en a besoin pour lire un son ou une vidéo).
  * Les octets sont dans la base (voir files.ts).
@@ -18,7 +18,16 @@ const MB = 1024 * 1024
 const LIMITS = { image: 8 * MB, audio: 6 * MB }
 const ADMIN_LIMIT = 40 * MB
 
-type FileRow = { id: string; kind: FileKind; mime: string; size: number; public: boolean; report_id: string | null; stored: boolean }
+type FileRow = {
+  id: string
+  kind: FileKind
+  mime: string
+  size: number
+  public: boolean
+  report_id: string | null
+  aid_request_id: string | null
+  stored: boolean
+}
 
 export async function filesRoutes(app: FastifyInstance, { db }: { db: Db }) {
   // Le fichier arrive tel quel ; ce lecteur ne vaut que pour les routes de ce module.
@@ -57,15 +66,20 @@ export async function filesRoutes(app: FastifyInstance, { db }: { db: Db }) {
 
   app.get<{ Params: { id: string } }>('/api/files/:id', async (req, reply) => {
     const [file] = /^[A-Za-z0-9_-]{24}$/.test(req.params.id)
-      ? await db.query<FileRow>(`SELECT id, kind, mime, size, public, report_id, data IS NOT NULL AS stored FROM files WHERE id = $1`, [req.params.id])
+      ? await db.query<FileRow>(
+          `SELECT id, kind, mime, size, public, report_id, aid_request_id, data IS NOT NULL AS stored FROM files WHERE id = $1`,
+          [req.params.id],
+        )
       : []
-    // Fichier d'un signalement : réservé aux agents, et seulement une fois rattaché.
+    // Fichier d'un signalement ou d'un dossier d'aide : réservé aux agents du module, et seulement une fois rattaché.
     // Même réponse qu'un fichier inexistant, pour ne rien révéler.
-    const mayReadReports = async () => {
+    const mayReadPrivate = async (f: FileRow) => {
+      const module = f.report_id ? 'reports' : f.aid_request_id ? 'aids' : null
+      if (!module) return false
       const staff = await staffFromToken(db, req.cookies[COOKIE])
-      return !!staff && accessFor(staff.role).reports !== 'none'
+      return !!staff && accessFor(staff.role)[module] !== 'none'
     }
-    if (!file || (!file.public && (!file.report_id || !(await mayReadReports())))) return reply.code(404).send({ error: 'not-found' })
+    if (!file || (!file.public && !(await mayReadPrivate(file)))) return reply.code(404).send({ error: 'not-found' })
 
     // Fiche sans octets : fichier d'avant la migration 9 pas encore repris (voir moveDiskFilesToDb).
     if (!file.stored) return reply.code(404).send({ error: 'not-found' })

@@ -2,7 +2,7 @@
 
 API en Node + TypeScript (Fastify), base PostgreSQL.
 
-**Branché :** tout l’espace mairie — signalements, rendez-vous et agenda, budget participatif, consultation, actualités, chantiers, emploi, quartiers (avec leur population), équipements de la carte, annuaire des artisans, journal vocal (fichier envoyé depuis l’espace mairie), photos et messages vocaux des signalements, comptes des agents, journal d’activité — et les pages du portail qui lisent ces contenus. Les statistiques par quartier comptent les écoles et structures de santé à partir des équipements.
+**Branché :** tout l’espace mairie — signalements, rendez-vous et agenda, aides et financements (aides publiées et dossiers des habitants, avec leurs pièces jointes), budget participatif, consultation, actualités, chantiers, emploi, quartiers (avec leur population), équipements de la carte, annuaire des artisans, journal vocal (fichier envoyé depuis l’espace mairie), photos et messages vocaux des signalements, comptes des agents, journal d’activité — et les pages du portail qui lisent ces contenus. Les statistiques par quartier comptent les écoles et structures de santé à partir des équipements.
 **Aucune donnée fictive :** la base part vide (seuls les 6 quartiers sont créés au premier démarrage).
 **Reste à faire :** vérification des numéros par SMS (le code 1234 est encore simulé côté site). Les droits par rôle sont appliqués module par module (`src/permissions.ts`).
 
