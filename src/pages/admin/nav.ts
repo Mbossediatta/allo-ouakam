@@ -1,5 +1,6 @@
 /** Menu de l'espace mairie : pages, rubriques et icônes. Sert aussi à l'en-tête de chaque page. */
 import {
+  Activity,
   BriefcaseBusiness,
   CalendarClock,
   CalendarDays,
@@ -58,6 +59,7 @@ export const NAV: { group?: string; items: NavItem[] }[] = [
       { to: '/admin/agents', label: 'Agents et accès', icon: ShieldCheck, module: 'admin' },
       { to: '/admin/quartiers', label: 'Quartiers', icon: MapPin, module: 'admin' },
       { to: '/admin/journal', label: 'Journal d’activité', icon: History, module: 'admin' },
+      { to: '/admin/supervision', label: 'Supervision du site', icon: Activity, module: 'system' },
     ],
   },
 ]

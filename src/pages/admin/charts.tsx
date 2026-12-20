@@ -250,3 +250,93 @@ export function Meter({ value, color = RED }: { value: number; color?: string })
     </span>
   )
 }
+
+export type DayBar = { date: Date; value: number; extra?: number }
+
+/** Barres quotidiennes (une série) : survol = jour, valeur et détail. */
+export function DailyBars({
+  data,
+  height = 200,
+  unit,
+  extraLabel,
+  label,
+}: {
+  data: DayBar[]
+  height?: number
+  unit: string
+  /** Seconde valeur montrée seulement au survol (ex. pages vues). */
+  extraLabel?: string
+  label: string
+}) {
+  const [ref, width] = useWidth<HTMLDivElement>()
+  const [hover, setHover] = useState<number | null>(null)
+  const m = { top: 12, right: 8, bottom: 28, left: 32 }
+  const iw = Math.max(0, width - m.left - m.right)
+  const ih = height - m.top - m.bottom
+  const yMax = niceMax(Math.max(1, ...data.map((d) => d.value)))
+  const step = data.length ? iw / data.length : 0
+  const bw = Math.max(2, step - 2)
+  const y = (v: number) => m.top + ih - (v / yMax) * ih
+  const ticks = [0, 1, 2, 3, 4].map((t) => (yMax / 4) * t)
+  const labelEvery = Math.ceil(data.length / Math.max(2, Math.floor(iw / 70)))
+  const h = hover !== null ? data[hover] : null
+  const r = Math.min(4, bw / 2)
+
+  return (
+    <figure>
+      <div ref={ref} className="relative" style={{ height }}>
+        {width > 0 && (
+          <svg width={width} height={height} role="img" aria-label={label} className="overflow-visible">
+            {ticks.map((t) => (
+              <g key={t}>
+                <line x1={m.left} x2={m.left + iw} y1={y(t)} y2={y(t)} className="stroke-line" strokeDasharray={t ? '2 4' : undefined} />
+                <text x={m.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink-soft text-[11px] tabular-nums">{t}</text>
+              </g>
+            ))}
+            {data.map((d, i) => {
+              const x0 = m.left + i * step + 1
+              const top = y(d.value)
+              const hgt = m.top + ih - top
+              return (
+                <g key={i}>
+                  {d.value > 0 && (
+                    <motion.path
+                      // Haut arrondi, base droite posée sur l'axe.
+                      d={`M${x0},${m.top + ih}V${top + Math.min(r, hgt)}q0,-${Math.min(r, hgt)} ${Math.min(r, hgt)},-${Math.min(r, hgt)}H${x0 + bw - Math.min(r, hgt)}q${Math.min(r, hgt)},0 ${Math.min(r, hgt)},${Math.min(r, hgt)}V${m.top + ih}Z`}
+                      fill={RED}
+                      opacity={hover === null || hover === i ? 1 : 0.45}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: hover === null || hover === i ? 1 : 0.45 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  )}
+                  {(data.length - 1 - i) % labelEvery === 0 && (
+                    <text x={x0 + bw / 2} y={height - 8} textAnchor="middle" className="fill-ink-soft text-[11px]">{dayFmt.format(d.date)}</text>
+                  )}
+                  <rect x={m.left + i * step} y={m.top} width={step} height={ih} fill="transparent" onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} />
+                </g>
+              )
+            })}
+          </svg>
+        )}
+        {h && hover !== null && (
+          <div
+            className="pointer-events-none absolute top-0 z-10 w-44 rounded-xl bg-white p-3 text-xs shadow-float ring-1 ring-line"
+            style={{ left: Math.min(Math.max(0, m.left + hover * step + step / 2 - 88), width - 176) }}
+          >
+            <p className="mb-2 font-semibold text-ink first-letter:uppercase">{longFmt.format(h.date)}</p>
+            <p className="flex items-center justify-between gap-2 text-ink-soft"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: RED }} />{unit}</span><b className="text-ink tabular-nums">{h.value}</b></p>
+            {extraLabel && h.extra !== undefined && (
+              <p className="mt-1 flex items-center justify-between gap-2 text-ink-soft"><span>{extraLabel}</span><b className="text-ink tabular-nums">{h.extra}</b></p>
+            )}
+          </div>
+        )}
+      </div>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">{unit}</th>{extraLabel && <th scope="col">{extraLabel}</th>}</tr></thead>
+        <tbody>{data.map((d) => <tr key={d.date.toISOString()}><th scope="row">{longFmt.format(d.date)}</th><td>{d.value}</td>{extraLabel && <td>{d.extra}</td>}</tr>)}</tbody>
+      </table>
+    </figure>
+  )
+}

@@ -19,8 +19,10 @@ import { PrefsProvider } from './lib/prefs'
 import { startSmoothScroll } from './lib/smoothScroll'
 import './lib/install'
 import './lib/staleChunks'
+import { installErrorReporting } from './lib/metrics'
 
 startSmoothScroll()
+installErrorReporting()
 
 const queryClient = new QueryClient({
   defaultOptions: {

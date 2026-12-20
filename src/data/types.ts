@@ -9,6 +9,7 @@ export type StaffRole =
   | 'Communication'
   | 'Administrateur'
   | 'Agent relais'
+  | 'Super-admin'
 
 /** Compte d'agent de l'espace mairie (le mot de passe ne quitte jamais le serveur). */
 export interface StaffAccount {
@@ -221,6 +222,35 @@ export type AidCategory = 'projet' | 'association' | 'social' | 'autre'
 export type AidStatus = 'received' | 'review' | 'accepted' | 'refused' | 'delivered'
 
 /** Alerte aux habitants (coupure d'eau, nettoyage…) affichée en haut du portail jusqu'à son dernier jour. */
+/** Page « Supervision » du super-admin. */
+export interface SystemOverview {
+  visits: {
+    days: { day: string; views: number; visits: number }[]
+    today: { views: number; visits: number }
+    last7: { views: number; visits: number }
+    last30: { views: number; visits: number }
+    previous30: { views: number; visits: number }
+    pages: { key: string; views: number }[]
+    devices: { key: string; views: number }[]
+    langs: { key: string; views: number }[]
+  }
+  errors: { id: string; source: 'server' | 'client'; message: string; place: string; detail?: string; count: number; firstAt: string; lastAt: string }[]
+  health: {
+    database: string
+    dbBytes: number | null
+    dbLimitBytes: number
+    files: { count: number; bytes: number }
+    rows: { reports: number; aidRequests: number; appointments: number; audit: number; pageViews: number }
+    schemaVersion: number
+    commit: string | null
+    node: string
+    startedAt: string
+    uptimeSeconds: number
+    memoryMb: number
+  }
+  agents: { id: string; name: string; role: string; active: boolean; createdAt: string; lastLogin: string | null; lastAction: string | null; actions30: number }[]
+}
+
 export interface PortalAlert {
   id: string
   level: 'info' | 'urgent'

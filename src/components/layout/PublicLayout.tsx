@@ -10,13 +10,20 @@ import { Footer } from './Footer'
 import { Header } from './Header'
 import { AlertBanner, OfflineBanner, RelayBanner } from './Banners'
 import { InstallInvite } from '@/components/InstallInvite'
+import { trackView } from '@/lib/metrics'
 
 export function PublicLayout() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const location = useLocation()
 
   useEffect(() => {
     scrollToTop()
+  }, [location.pathname])
+
+  // Mesure d'audience anonyme (une page vue), pour la supervision.
+  useEffect(() => {
+    trackView(location.pathname, i18n.resolvedLanguage ?? 'fr')
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une mesure par page, pas par changement de langue
   }, [location.pathname])
 
   return (

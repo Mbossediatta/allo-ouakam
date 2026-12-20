@@ -25,7 +25,7 @@ export function getSession(): StaffSession | null {
     const raw = sessionStorage.getItem(KEY)
     if (!raw) return null
     const s = JSON.parse(raw) as Partial<StaffSession>
-    return s.name && s.role ? { name: s.name, role: s.role, access: s.access ?? NO_ACCESS, mustChangePassword: s.mustChangePassword } : null
+    return s.name && s.role ? { name: s.name, role: s.role, access: { ...NO_ACCESS, ...s.access }, mustChangePassword: s.mustChangePassword } : null
   } catch {
     return null
   }

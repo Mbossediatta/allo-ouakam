@@ -23,6 +23,7 @@ const ROLE_NAMES = [
   'Communication',
   'Administrateur',
   'Agent relais',
+  'Super-admin',
 ] as const
 
 /** Rôle de chaque profil, pour lire le tableau ; les droits eux-mêmes viennent du serveur. */
@@ -34,6 +35,7 @@ const WHO: Record<StaffRole, string> = {
   Communication: 'Actualités, chantiers, emploi',
   Administrateur: 'Comptes, rôles, journal',
   'Agent relais': 'Signalements faits à la place des habitants',
+  'Super-admin': 'Tout, plus la supervision du site (visites, erreurs, santé)',
 }
 
 const accountSchema = z.object({
@@ -298,7 +300,7 @@ function NewStaffAccount({ onClose, onCreated }: { onClose: () => void; onCreate
           {...register('phone')}
         />
         <SelectField label="Rôle" error={errors.role?.message} {...register('role')}>
-          {ROLE_NAMES.map((role) => (
+          {ROLE_NAMES.filter((role) => role !== 'Super-admin' || getSession()?.role === 'Super-admin').map((role) => (
             <option key={role} value={role}>
               {role}
             </option>

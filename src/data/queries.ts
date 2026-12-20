@@ -48,6 +48,7 @@ export const useRelayStats = (enabled = true) => useQuery({ queryKey: ['admin', 
 export const useStaff = () => useQuery({ queryKey: ['admin', 'staff'], queryFn: adminApi.staff })
 export const useAdminRealisations = () => useQuery({ queryKey: ['admin', 'realisations'], queryFn: adminApi.realisations })
 export const useAdminJobs = () => useQuery({ queryKey: ['admin', 'jobs'], queryFn: adminApi.jobs })
+export const useSystem = () => useQuery({ queryKey: ['admin', 'system'], queryFn: adminApi.system, refetchInterval: 60_000, staleTime: 30_000 })
 export const useAdminAlerts = () => useQuery({ queryKey: ['admin', 'alerts'], queryFn: adminApi.adminAlerts })
 export const useAdminAidPrograms = () => useQuery({ queryKey: ['admin', 'aidPrograms'], queryFn: adminApi.aidPrograms })
 export const useAdminAidRequests = (enabled = true) => useQuery({ queryKey: ['admin', 'aidRequests'], queryFn: adminApi.aidRequests, enabled })

@@ -15,6 +15,7 @@ import { filesRoutes } from './routes/files.js'
 import { relayRoutes } from './routes/relay.js'
 import { aidsRoutes } from './routes/aids.js'
 import { alertsRoutes } from './routes/alerts.js'
+import { recordError, systemRoutes } from './routes/system.js'
 
 export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boolean } = {}) {
   const app = Fastify({
@@ -50,9 +51,12 @@ export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boo
     })
   }
 
-  app.setErrorHandler<{ statusCode?: number; code?: string }>((err, req, reply) => {
+  app.setErrorHandler<Error & { statusCode?: number; code?: string }>((err, req, reply) => {
     const status = err.statusCode ?? 500
-    if (status >= 500) req.log.error(err)
+    if (status >= 500) {
+      req.log.error(err)
+      void recordError(db, 'server', err.message, `${req.method} ${req.routeOptions.url ?? req.url.split('?')[0]}`, err.stack)
+    }
     reply.code(status).send({ error: status === 429 ? 'too-many-requests' : status >= 500 ? 'server-error' : err.code ?? 'bad-request' })
   })
 
@@ -66,6 +70,7 @@ export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boo
   await app.register(relayRoutes, { db })
   await app.register(aidsRoutes, { db })
   await app.register(alertsRoutes, { db })
+  await app.register(systemRoutes, { db })
   await app.register(filesRoutes, { db })
   return app
 }

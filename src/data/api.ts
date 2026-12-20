@@ -13,6 +13,7 @@ import type {
   AidRequest,
   AidStatus,
   PortalAlert,
+  SystemOverview,
   StaffAidProgram,
   StaffAidRequest,
   Announcement,
@@ -240,6 +241,10 @@ export const adminApi = {
   unpublish: (aid: string) => http('DELETE', `/api/admin/announcements/${id(aid)}`).then(() => true),
   updateAnnouncement: (aid: string, input: Omit<Announcement, 'id' | 'date'>) => http<Announcement>('PUT', `/api/admin/announcements/${id(aid)}`, input),
 
+  // Supervision (super-admin)
+  system: () => http<SystemOverview>('GET', '/api/admin/system'),
+  resolveError: (eid: string) => http('DELETE', `/api/admin/system/errors/${id(eid)}`).then(() => true),
+  clearErrors: () => http('DELETE', '/api/admin/system/errors').then(() => true),
   // Alertes aux habitants
   adminAlerts: () => http<PortalAlert[]>('GET', '/api/admin/alerts'),
   addAlert: (input: Pick<PortalAlert, 'level' | 'message' | 'endsOn'>) => http<PortalAlert>('POST', '/api/admin/alerts', input),

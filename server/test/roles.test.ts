@@ -8,6 +8,7 @@ import { DEMO_STAFF, seed } from '../src/seed.js'
 import { buildApp } from '../src/app.js'
 import { MATRIX, moduleOf } from '../src/permissions.js'
 import { STAFF_ROLES } from '../src/routes/staff.js'
+import { hashPassword } from '../src/auth.js'
 
 let db: Db
 let app: FastifyInstance
@@ -29,7 +30,10 @@ before(async () => {
   cookies.Administrateur = admin.cookie
   // Un compte par rôle, créé par l'administrateur.
   let n = 10
-  for (const role of STAFF_ROLES.filter((r) => r !== 'Administrateur')) {
+  // Un super-admin ne se crée pas depuis l'espace mairie (sauf par un autre super-admin) : ici, directement en base.
+  await db.query(`INSERT INTO staff (phone, name, role, password_hash) VALUES ('771119999', 'Super', 'Super-admin', $1)`, [await hashPassword('mot de passe du super-admin')])
+  cookies['Super-admin'] = (await login('771119999', 'mot de passe du super-admin', '10.1.9.9')).cookie
+  for (const role of STAFF_ROLES.filter((r) => r !== 'Administrateur' && r !== 'Super-admin')) {
     const phone = `7711100${n++}`
     const res = await app.inject({ method: 'POST', url: '/api/admin/staff', payload: { name: `Agent ${role}`, phone, role }, headers: { cookie: admin.cookie } })
     assert.equal(res.statusCode, 201, role)
@@ -80,6 +84,7 @@ describe('matrice des rôles', () => {
       ['/api/admin/realisations', 'contents'],
       ['/api/admin/aids/requests', 'aids'],
       ['/api/admin/audit', 'admin'],
+      ['/api/admin/system', 'system'],
     ]
     for (const role of STAFF_ROLES) {
       for (const [url, module] of reads) {
@@ -136,6 +141,18 @@ describe('matrice des rôles', () => {
     assert.equal((await as('Cabinet du maire', 'GET', '/api/admin/staff')).statusCode, 403)
     assert.equal((await as('Maire', 'POST', '/api/admin/staff', account)).statusCode, 201)
     assert.equal((await as('Communication', 'POST', '/api/admin/quartiers', { name: 'Nouveau', chiefName: 'Chef' })).statusCode, 403)
+  })
+
+  test('super-admin : seul un super-admin en nomme ou en désactive un autre', async () => {
+    const promote = { name: 'Intrus', phone: '77 333 40 01', role: 'Super-admin' }
+    assert.equal((await as('Administrateur', 'POST', '/api/admin/staff', promote)).statusCode, 403)
+    assert.equal((await as('Maire', 'POST', '/api/admin/staff', promote)).statusCode, 403)
+    const [sa] = await db.query<{ id: number }>(`SELECT id FROM staff WHERE role = 'Super-admin'`)
+    assert.equal((await as('Administrateur', 'POST', `/api/admin/staff/${sa!.id}/deactivate`)).statusCode, 403)
+    const created = await as('Super-admin', 'POST', '/api/admin/staff', { ...promote, name: 'Deuxième super-admin' })
+    assert.equal(created.statusCode, 201)
+    assert.equal((await as('Super-admin', 'POST', `/api/admin/staff/${created.json().staff.id}/deactivate`)).statusCode, 200)
+    assert.equal((await as('Administrateur', 'GET', '/api/admin/system')).statusCode, 403, 'la supervision reste au super-admin')
   })
 })
 

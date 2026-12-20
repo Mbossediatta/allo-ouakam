@@ -116,7 +116,16 @@ Remove-Item Env:DATABASE_URL
 
 Chaque commande affiche un **mot de passe provisoire**, à changer à la première connexion.
 Rôles possibles : Maire, Cabinet du maire, Relations avec les usagers, Services techniques, Communication,
-Administrateur, Agent relais.
+Administrateur, Agent relais, Super-admin.
+
+**Super-admin** (le responsable du site) : tout ce que fait l’administrateur, plus la page « Supervision du site »
+(visites, problèmes techniques, santé du système, activité des agents). Depuis l’espace mairie, seul un super-admin
+peut en nommer un autre : le premier se crée donc avec cette commande. Avec un numéro déjà inscrit, la commande
+change le rôle du compte et lui donne un nouveau mot de passe provisoire.
+
+```powershell
+npm run staff:create -- --phone "77 123 45 67" --name "Prénom Nom" --role "Super-admin"
+```
 
 `Remove-Item Env:DATABASE_URL` à la fin : sinon les prochaines commandes de ce terminal viseraient encore Neon.
 

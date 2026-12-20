@@ -298,6 +298,31 @@ const MIGRATIONS: string[] = [
     created_at  timestamptz NOT NULL DEFAULT now()
   );
   `,
+
+  // 12 — supervision : visites comptées par jour et par page (ni cookie, ni adresse IP), erreurs regroupées.
+  `
+  CREATE TABLE page_views (
+    day     text NOT NULL,
+    path    text NOT NULL,
+    device  text NOT NULL,
+    lang    text NOT NULL,
+    views   integer NOT NULL DEFAULT 0,
+    visits  integer NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, path, device, lang)
+  );
+
+  CREATE TABLE app_errors (
+    id        serial PRIMARY KEY,
+    source    text NOT NULL,
+    message   text NOT NULL,
+    place     text NOT NULL,
+    detail    text,
+    count     integer NOT NULL DEFAULT 1,
+    first_at  timestamptz NOT NULL DEFAULT now(),
+    last_at   timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE UNIQUE INDEX app_errors_key ON app_errors(source, message, place);
+  `,
 ]
 
 export async function migrate(db: Db) {

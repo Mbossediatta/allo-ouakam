@@ -8,8 +8,9 @@ import { z } from 'zod'
 import type { Db } from '../db.js'
 import { audit, hashPassword, isValidPhone, normalizePhone, requireStaff } from '../auth.js'
 import { iso, parse } from '../validation.js'
+import { SUPER_ADMIN } from '../permissions.js'
 
-export const STAFF_ROLES = ['Maire', 'Cabinet du maire', 'Relations avec les usagers', 'Services techniques', 'Communication', 'Administrateur', 'Agent relais'] as const
+export const STAFF_ROLES = ['Maire', 'Cabinet du maire', 'Relations avec les usagers', 'Services techniques', 'Communication', 'Administrateur', 'Agent relais', 'Super-admin'] as const
 
 /** Lettres et chiffres sans caractères ambigus (0/O, 1/l) : facile à dicter au téléphone. */
 export function temporaryPassword() {
@@ -33,6 +34,8 @@ export async function staffRoutes(app: FastifyInstance, { db }: { db: Db }) {
       reply,
     )
     if (!s) return
+    // Un administrateur ne peut pas se donner plus de droits qu'il n'en a en créant un super-admin.
+    if (s.role === SUPER_ADMIN && req.staff!.role !== SUPER_ADMIN) return reply.code(403).send({ error: 'forbidden' })
     const phone = normalizePhone(s.phone)
     if ((await db.query(`SELECT 1 FROM staff WHERE phone = $1`, [phone])).length) return reply.code(409).send({ error: 'phone-exists' })
     const password = temporaryPassword()
@@ -47,6 +50,8 @@ export async function staffRoutes(app: FastifyInstance, { db }: { db: Db }) {
   app.post<{ Params: { id: string } }>('/api/admin/staff/:id/deactivate', async (req, reply) => {
     const id = Number(req.params.id) || 0
     if (id === req.staff!.id) return reply.code(409).send({ error: 'cannot-deactivate-self' })
+    const [target] = await db.query<StaffRow>(`SELECT * FROM staff WHERE id = $1`, [id])
+    if (target?.role === SUPER_ADMIN && req.staff!.role !== SUPER_ADMIN) return reply.code(403).send({ error: 'forbidden' })
     const [row] = await db.query<StaffRow>(`UPDATE staff SET active = false WHERE id = $1 RETURNING *`, [id])
     if (!row) return reply.code(404).send({ error: 'not-found' })
     // Ses sessions ouvertes sont fermées sur-le-champ.
