@@ -42,7 +42,7 @@ export default function Agenda() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {[...days].map(([day, slots]) => (
-            <section key={day} className="rounded-card bg-white p-3 ring-1 ring-line">
+            <section key={day} className="rounded-2xl bg-white shadow-sm p-3 ring-1 ring-line">
               <h2 className="mb-2 text-sm font-semibold capitalize">{formatDate(day, 'fr', { weekday: 'long', day: 'numeric', month: 'short' })}</h2>
               <ul className="flex flex-col gap-1.5">
                 {slots.map((s) => {

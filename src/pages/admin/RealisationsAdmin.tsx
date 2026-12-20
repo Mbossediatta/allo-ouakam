@@ -72,7 +72,7 @@ export default function RealisationsAdmin() {
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.map((r) => (
-            <li key={r.id} className="flex min-w-0 flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+            <li key={r.id} className="flex min-w-0 flex-col gap-3 rounded-2xl bg-white shadow-sm p-4 ring-1 ring-line">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold tracking-wide text-ink-soft uppercase">

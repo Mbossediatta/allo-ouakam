@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Phone } from 'lucide-react'
 
 /** Encadré latéral : déroulé de la démarche + recours téléphonique. */
-export function PageAside({ topic }: { topic: 'report' | 'budget' | 'consult' | 'rdv' }) {
+export function PageAside({ topic }: { topic: 'report' | 'budget' | 'consult' | 'rdv' | 'aids' }) {
   const { t } = useTranslation()
   const steps = t(`aside.${topic}.steps`, { returnObjects: true }) as string[]
   const id = `aside-${topic}`

@@ -37,6 +37,7 @@ export function SiteSearch() {
       { to: '/signaler?type=inondation', label: t('report.types.inondation'), hint: t('nav.reportCta'), words: 'inondation pluie hivernage eau maison' },
       { to: '/suivi', label: t('services.track.title'), hint: t('services.track.desc'), words: 'suivi suivre numero ouk demande dossier' },
       { to: '/services/rendez-vous', label: t('services.rdv.title'), hint: t('services.rdv.desc'), words: 'rendez vous maire audience rencontrer cabinet' },
+      { to: '/services/aides', label: t('services.aids.title'), hint: t('services.aids.desc'), words: 'aide aides financement financer tabaski mouton subvention projet argent soutien social bourse korite rentree' },
       { to: '/services/budget', label: t('services.budget.title'), hint: t('services.budget.desc'), words: 'budget vote voter projet quartier participatif' },
       { to: '/services/consultation', label: t('services.consult.title'), hint: t('services.consult.desc'), words: 'avis consultation priorite quartier sondage' },
       { to: '/services/emploi', label: t('services.jobs.short'), hint: t('services.jobs.desc'), words: 'emploi travail stage formation jeunes artisan metier job' },

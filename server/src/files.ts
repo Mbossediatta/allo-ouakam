@@ -67,12 +67,13 @@ export async function readBytes(db: Pick<Db, 'query'>, id: string, range?: { sta
 }
 
 /**
- * Ménage : les photos et messages vocaux envoyés mais jamais rattachés à un signalement
+ * Ménage : les photos et messages vocaux envoyés mais jamais rattachés à un signalement ni à un dossier d'aide
  * (formulaire abandonné) sont effacés après 24 h.
  */
 export async function removeOrphans(db: Db) {
   const rows = await db.query<{ id: string }>(
-    `DELETE FROM files WHERE report_id IS NULL AND NOT public AND created_at < now() - interval '24 hours' RETURNING id`,
+    `DELETE FROM files WHERE report_id IS NULL AND aid_request_id IS NULL AND NOT public
+       AND created_at < now() - interval '24 hours' RETURNING id`,
   )
   return rows.length
 }

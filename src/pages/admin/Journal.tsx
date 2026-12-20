@@ -27,7 +27,7 @@ export default function Journal() {
           {[...days].map(([day, entries]) => (
             <section key={day}>
               <h2 className="eyebrow mb-2 capitalize">{formatDate(day, 'fr', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-              <ol className="overflow-hidden rounded-card bg-white ring-1 ring-line">
+              <ol className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
                 {entries.map((e, i) => (
                   <li key={i} className="grid grid-cols-[3.5rem_1fr] gap-x-3 border-b border-line px-4 py-2.5 text-sm last:border-0 sm:grid-cols-[3.5rem_1fr_auto]">
                     <time dateTime={e.at} className="text-ink-soft tabular-nums">

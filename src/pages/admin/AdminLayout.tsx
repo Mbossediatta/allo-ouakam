@@ -2,85 +2,31 @@ import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  BriefcaseBusiness,
   Building2,
   Eye,
   HandHelping,
   CalendarPlus,
-  CalendarClock,
-  CalendarDays,
   ChevronRight,
   ExternalLink,
-  HardHat,
-  History,
   KeyRound,
-  LayoutDashboard,
   Lock,
   LogOut,
-  MapPin,
-  Map,
-  Megaphone,
   Menu,
-  MessageSquareWarning,
-  PiggyBank,
-  Radio,
-  ShieldCheck,
-  Store,
-  Vote,
   X,
 } from 'lucide-react'
-import { useAdminReports, useAppointments } from '@/data/queries'
+import { useAdminAidRequests, useAdminReports, useAppointments } from '@/data/queries'
 import { usePrefs } from '@/lib/prefs'
 import { RELAY_ROLE, useStartRelay } from '@/lib/relay'
 import { checkSession, getSession, signOut, type StaffSession } from '@/lib/staffAuth'
-import { AccessContext, type AccessMap, type Module } from '@/lib/permissions'
+import { AccessContext, type AccessMap } from '@/lib/permissions'
 import { UNAUTHENTICATED_EVENT } from '@/data/http'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn, Skeleton } from '@/components/ui'
 import { EASE } from '@/components/motion'
 import { reportState } from './shared'
+import { NAV } from './nav'
 import StaffLogin from './StaffLogin'
 import { ForcedPasswordChange, PasswordPanel } from './ChangePassword'
-
-/** module : droit nécessaire pour voir la page (aucun pour le tableau de bord). */
-type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean; count?: 'reports' | 'appointments'; module?: Module }
-const NAV: { group?: string; items: NavItem[] }[] = [
-  { items: [{ to: '/admin', end: true, label: 'Tableau de bord', icon: LayoutDashboard }] },
-  {
-    group: 'Demandes',
-    items: [
-      { to: '/admin/signalements', label: 'Signalements', icon: MessageSquareWarning, count: 'reports', module: 'reports' },
-      { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarClock, count: 'appointments', module: 'appointments' },
-      { to: '/admin/agenda', label: 'Agenda du maire', icon: CalendarDays, module: 'agenda' },
-    ],
-  },
-  {
-    group: 'Participation',
-    items: [
-      { to: '/admin/budget', label: 'Budget participatif', icon: PiggyBank, module: 'participation' },
-      { to: '/admin/consultation', label: 'Consultation', icon: Vote, module: 'participation' },
-    ],
-  },
-  {
-    group: 'Contenus',
-    items: [
-      { to: '/admin/actualites', label: 'Actualités', icon: Megaphone, module: 'contents' },
-      { to: '/admin/chantiers', label: 'Chantiers', icon: HardHat, module: 'contents' },
-      { to: '/admin/journal-vocal', label: 'Journal vocal', icon: Radio, module: 'contents' },
-      { to: '/admin/emploi', label: 'Emploi et formations', icon: BriefcaseBusiness, module: 'contents' },
-      { to: '/admin/artisans', label: 'Annuaire des artisans', icon: Store, module: 'contents' },
-      { to: '/admin/equipements', label: 'Carte et équipements', icon: Map, module: 'contents' },
-    ],
-  },
-  {
-    group: 'Administration',
-    items: [
-      { to: '/admin/agents', label: 'Agents et accès', icon: ShieldCheck, module: 'admin' },
-      { to: '/admin/quartiers', label: 'Quartiers', icon: MapPin, module: 'admin' },
-      { to: '/admin/journal', label: 'Journal d’activité', icon: History, module: 'admin' },
-    ],
-  },
-]
 
 /** Garde d'accès : sans session, on affiche la connexion. */
 export default function AdminRoot() {
@@ -199,7 +145,7 @@ function AdminShell({ name, role, access, onSignOut }: { name: string; role: str
           <Suspense fallback={<Skeleton className="h-96 rounded-card" />}>
             <motion.div key={pathname} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}>
               {level === 'none' ? (
-                <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-card bg-white p-8 text-center ring-1 ring-line">
+                <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl bg-white shadow-sm p-8 text-center ring-1 ring-line">
                   <span className="grid size-12 place-items-center rounded-full bg-surface-alt text-ink-soft">
                     <Lock className="size-5" aria-hidden />
                   </span>
@@ -260,9 +206,11 @@ function Sidebar({
   const startRelay = useStartRelay()
   const reports = useAdminReports(access.reports !== 'none')
   const appts = useAppointments(access.appointments !== 'none')
+  const aids = useAdminAidRequests(access.aids !== 'none')
   const counts = {
     reports: reports.data?.filter((r) => reportState(r) === 'todo').length ?? 0,
     appointments: appts.data?.filter((a) => a.status === 'pending').length ?? 0,
+    aids: aids.data?.filter((r) => r.status === 'received').length ?? 0,
   }
   return (
     <div className="flex h-full flex-col px-3.5 py-5">

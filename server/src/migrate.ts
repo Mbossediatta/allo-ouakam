@@ -246,6 +246,47 @@ const MIGRATIONS: string[] = [
   ALTER TABLE files ADD COLUMN data bytea;
   ALTER TABLE files ALTER COLUMN data SET STORAGE EXTERNAL;
   `,
+
+  // 10 — aides et financements : la mairie publie un dispositif (aide Tabaski, fonds pour les jeunes…),
+  // les habitants déposent leur dossier ; une demande libre de financement n'a pas de dispositif.
+  // Pièces jointes (photos des papiers, message vocal) : privées, lisibles des seuls agents du module.
+  `
+  CREATE TABLE aid_programs (
+    id           serial PRIMARY KEY,
+    kind         text NOT NULL,
+    title        jsonb NOT NULL,
+    description  jsonb NOT NULL,
+    documents    jsonb NOT NULL DEFAULT '{"fr":"","wo":""}',
+    amount       bigint,
+    deadline     text NOT NULL,
+    closed       boolean NOT NULL DEFAULT false,
+    created_at   timestamptz NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE aid_requests (
+    reference       text PRIMARY KEY,
+    program_id      integer REFERENCES aid_programs(id) ON DELETE RESTRICT,
+    category        text,
+    project_title   text,
+    amount          bigint,
+    name            text NOT NULL,
+    phone           text NOT NULL,
+    quartier_id     text REFERENCES quartiers(id) ON DELETE SET NULL,
+    message         text NOT NULL DEFAULT '',
+    status          text NOT NULL DEFAULT 'received',
+    answer          text,
+    relay_staff_id  integer REFERENCES staff(id) ON DELETE SET NULL,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    decided_at      timestamptz
+  );
+  CREATE INDEX aid_requests_created_idx ON aid_requests(created_at DESC);
+  CREATE INDEX aid_requests_phone_idx ON aid_requests(phone);
+  -- Un dossier par numéro et par dispositif.
+  CREATE UNIQUE INDEX aid_requests_once ON aid_requests(program_id, phone) WHERE program_id IS NOT NULL;
+
+  ALTER TABLE files ADD COLUMN aid_request_id text REFERENCES aid_requests(reference) ON DELETE CASCADE;
+  CREATE INDEX files_aid_request_idx ON files(aid_request_id);
+  `,
 ]
 
 export async function migrate(db: Db) {

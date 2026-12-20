@@ -8,6 +8,12 @@
  */
 import { PRIORITIES } from './mock'
 import type {
+  AidCategory,
+  AidProgram,
+  AidRequest,
+  AidStatus,
+  StaffAidProgram,
+  StaffAidRequest,
   Announcement,
   Appointment,
   Artisan,
@@ -45,6 +51,25 @@ export interface ReportInput {
   phone: string
   relayFor?: string
 }
+
+/** Dossier d'aide tel que le remplit l'habitant ; photos des papiers et message vocal sont envoyés à part. */
+export interface AidRequestInput {
+  /** Aide publiée par la mairie ; absent : demande libre de financement. */
+  programId?: string
+  category?: AidCategory
+  projectTitle?: string
+  amount?: number
+  name: string
+  phone: string
+  quartierId: string
+  message: string
+  photos: Blob[]
+  voice?: Blob
+  relay?: boolean
+}
+
+/** Aide publiée ou modifiée par la mairie. */
+export type AidProgramInput = Pick<AidProgram, 'kind' | 'title' | 'description' | 'documents' | 'deadline'> & { amount: number | null }
 
 const wait = <T,>(value: T, ms = 300) => new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), ms))
 
@@ -131,6 +156,18 @@ export const api = {
   // Le numéro part dans le corps de la demande, jamais dans l'adresse.
   myVotes: (phone: string) => http<BudgetProject[]>('POST', '/api/budget/my-votes', { phone }),
 
+  // ---------- Aides et financements ----------
+  aids: () => http<AidProgram[]>('GET', '/api/aids'),
+  async submitAidRequest({ photos, voice, ...input }: AidRequestInput): Promise<AidRequest> {
+    // Pièces jointes d'abord : le dossier ne part qu'avec des fichiers bien reçus.
+    const photoIds: string[] = []
+    for (const photo of photos) photoIds.push((await uploadFile<{ id: string }>('/api/uploads', await shrinkPhoto(photo))).id)
+    const voiceId = voice ? (await uploadFile<{ id: string }>('/api/uploads', voice)).id : undefined
+    return http<AidRequest>('POST', '/api/aids/requests', { ...input, photoIds, voiceId })
+  },
+  /** Dossiers d'un numéro, lus dans la base. Le numéro part dans le corps, jamais dans l'adresse. */
+  myAidRequests: (phone: string) => http<AidRequest[]>('POST', '/api/aids/mine', { phone }),
+
   // ---------- Consultation ----------
   consultationResults: (quartierId: string) => http<ConsultationResult>('GET', `/api/consultation/${id(quartierId)}`),
   sendPriorities: (quartierId: string, ids: string[]) =>
@@ -181,6 +218,16 @@ export const adminApi = {
 
   // Consultation
   consultation: () => http<ConsultationResult[]>('GET', '/api/admin/consultation'),
+
+  // Aides et financements
+  aidPrograms: () => http<StaffAidProgram[]>('GET', '/api/admin/aids/programs'),
+  addAidProgram: (input: AidProgramInput) => http<StaffAidProgram>('POST', '/api/admin/aids/programs', input),
+  updateAidProgram: (pid: string, input: AidProgramInput) => http<StaffAidProgram>('PUT', `/api/admin/aids/programs/${id(pid)}`, input),
+  setAidProgramClosed: (pid: string, closed: boolean) => http('POST', `/api/admin/aids/programs/${id(pid)}/closed`, { closed }).then(() => true),
+  removeAidProgram: (pid: string) => http('DELETE', `/api/admin/aids/programs/${id(pid)}`).then(() => true),
+  aidRequests: () => http<StaffAidRequest[]>('GET', '/api/admin/aids/requests'),
+  setAidRequest: (reference: string, status: AidStatus, answer?: string) =>
+    http<StaffAidRequest>('POST', `/api/admin/aids/requests/${id(reference)}/status`, { status, answer }),
 
   // Actualités
   publish: (input: Omit<Announcement, 'id' | 'date'>) => http<Announcement>('POST', '/api/admin/announcements', input),

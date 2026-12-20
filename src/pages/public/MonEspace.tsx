@@ -2,13 +2,20 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight, CloudUpload, Languages, LogOut, MapPin, ShieldCheck } from 'lucide-react'
 import { Card, EmptyState, PageHeader, PhoneVerify, Skeleton, cn } from '@/components/ui'
-import { useMyReports, useMyVotes, useQuartiers } from '@/data/queries'
-import type { Report } from '@/data/types'
+import { useMyAidRequests, useMyReports, useMyVotes, useQuartiers } from '@/data/queries'
+import type { AidStatus, Report } from '@/data/types'
 import { useLang } from '@/hooks/useLang'
 import { formatDate, maskPhone } from '@/lib/format'
 import { offlineQueue } from '@/lib/offlineQueue'
 import { usePrefs } from '@/lib/prefs'
 import { InstallInvite } from '@/components/InstallInvite'
+
+const AID_STYLE: Record<AidStatus, string> = {
+  received: 'bg-warning/10 text-warning',
+  review: 'bg-info/10 text-info',
+  accepted: 'bg-success/10 text-success',
+  refused: 'bg-ink/5 text-ink-soft',
+}
 
 export default function MonEspace() {
   const { t, i18n } = useTranslation()
@@ -16,6 +23,7 @@ export default function MonEspace() {
   const { verifiedPhone, setVerifiedPhone } = usePrefs()
   const reports = useMyReports(verifiedPhone)
   const votes = useMyVotes(verifiedPhone)
+  const aids = useMyAidRequests(verifiedPhone)
   const { data: quartiers } = useQuartiers()
   const pending = offlineQueue.list().length
   // Les demandes viennent de la base de la mairie : leur état est toujours à jour.
@@ -117,6 +125,44 @@ export default function MonEspace() {
                   </Link>
                 }
               />
+            )}
+          </section>
+
+          <section aria-labelledby="my-aids" className="flex flex-col gap-3">
+            <h2 id="my-aids" className="section-title">
+              {t('aids.mine')}
+            </h2>
+            {aids.isPending ? (
+              <Skeleton className="h-24 rounded-card" />
+            ) : aids.data?.length ? (
+              <ul className="flex flex-col gap-3">
+                {aids.data.map((a) => (
+                  <li key={a.reference} className="flex flex-col gap-2 rounded-card bg-white p-4 ring-1 ring-line">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <span className="flex min-w-0 flex-col">
+                        <span className="font-semibold">{a.programTitle ? l(a.programTitle) : a.projectTitle}</span>
+                        <span className="caption">
+                          {a.reference} · {formatDate(a.createdAt, lang)}
+                        </span>
+                      </span>
+                      <span className={cn('rounded-[4px] px-2 py-0.5 text-[0.8125rem] font-semibold', AID_STYLE[a.status])}>{t(`aids.status.${a.status}`)}</span>
+                    </div>
+                    {a.answer && (
+                      <p className="rounded-control bg-sand p-3 text-[0.9375rem]">
+                        <span className="font-semibold">{t('aids.answer')} : </span>
+                        {a.answer}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-ink-soft">
+                {t('aids.noneMine')}{' '}
+                <Link to="/services/aides" className="font-semibold text-primary underline underline-offset-4">
+                  {t('aids.title')}
+                </Link>
+              </p>
             )}
           </section>
 

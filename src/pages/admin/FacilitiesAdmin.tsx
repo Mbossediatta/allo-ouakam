@@ -63,7 +63,7 @@ export default function FacilitiesAdmin() {
       ) : data.length === 0 ? (
         <EmptyState title="Aucun équipement sur la carte" text="Ajoutez un premier équipement avec le bouton « Nouvel équipement »." />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card bg-white ring-1 ring-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
           {data.map((f) => {
             const kind = KINDS.find((k) => k.kind === f.kind) ?? KINDS[0]!
             const Icon = kind.icon

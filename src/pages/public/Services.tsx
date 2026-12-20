@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Briefcase, CalendarDays, ChartColumn, MessageSquareWarning, Phone, Search, UsersRound, Vote } from 'lucide-react'
+import { ArrowRight, Briefcase, CalendarDays, ChartColumn, HandCoins, MessageSquareWarning, Phone, Search, UsersRound, Vote } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import { Reveal, StaggerItem, StaggerList } from '@/components/motion'
 import { PHOTOS } from '@/data/photos'
@@ -13,6 +13,7 @@ const GROUPS = [
       { to: '/signaler', key: 'report', icon: MessageSquareWarning },
       { to: '/suivi', key: 'track', icon: Search },
       { to: '/services/rendez-vous', key: 'rdv', icon: CalendarDays },
+      { to: '/services/aides', key: 'aids', icon: HandCoins },
     ],
   },
   {

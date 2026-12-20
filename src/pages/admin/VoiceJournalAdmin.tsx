@@ -59,7 +59,7 @@ export default function VoiceJournalAdmin() {
       ) : data.length === 0 ? (
         <EmptyState title="Aucun numéro publié" text="Publiez un premier journal vocal avec le bouton « Nouveau numéro »." />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card bg-white ring-1 ring-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
           {data.map((j, i) => (
             <li key={j.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', i === 0 ? 'bg-primary text-white' : 'bg-surface-alt text-ink-soft')}>

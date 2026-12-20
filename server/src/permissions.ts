@@ -3,25 +3,26 @@
  * C'est la seule source de vérité : le serveur l'applique à chaque requête, et le site
  * la reçoit (GET /api/auth/me, /api/auth/roles) pour n'afficher que ce qui est permis.
  */
-export const MODULES = ['reports', 'appointments', 'agenda', 'participation', 'contents', 'admin'] as const
+export const MODULES = ['reports', 'appointments', 'agenda', 'participation', 'contents', 'aids', 'admin'] as const
 export type Module = (typeof MODULES)[number]
 export type Access = 'none' | 'read' | 'full'
 
 const row = (...a: Access[]) => Object.fromEntries(MODULES.map((m, i) => [m, a[i]!])) as Record<Module, Access>
 
-//                                           signalements  rendez-vous  agenda  participation  contenus  administration
+// Aides : les dossiers disent la situation des familles ; seuls ceux qui les instruisent les voient.
+//                                           signalements  rendez-vous  agenda  participation  contenus  aides  administration
 export const MATRIX: Record<string, Record<Module, Access>> = {
-  Maire:                        row('read',  'full', 'full', 'read', 'read', 'full'),
-  'Cabinet du maire':           row('read',  'full', 'full', 'read', 'full', 'none'),
-  'Relations avec les usagers': row('full',  'read', 'none', 'read', 'none', 'none'),
-  'Services techniques':        row('full',  'none', 'none', 'none', 'read', 'none'),
-  Communication:                row('read',  'none', 'none', 'full', 'full', 'none'),
-  Administrateur:               row('full',  'full', 'full', 'full', 'full', 'full'),
+  Maire:                        row('read',  'full', 'full', 'read', 'read', 'full', 'full'),
+  'Cabinet du maire':           row('read',  'full', 'full', 'read', 'full', 'full', 'none'),
+  'Relations avec les usagers': row('full',  'read', 'none', 'read', 'none', 'full', 'none'),
+  'Services techniques':        row('full',  'none', 'none', 'none', 'read', 'none', 'none'),
+  Communication:                row('read',  'none', 'none', 'full', 'full', 'none', 'none'),
+  Administrateur:               row('full',  'full', 'full', 'full', 'full', 'full', 'full'),
   // Fait les signalements à la place des habitants (route /api/relay) ; ne voit rien d'autre.
-  'Agent relais':               row('none',  'none', 'none', 'none', 'none', 'none'),
+  'Agent relais':               row('none',  'none', 'none', 'none', 'none', 'none', 'none'),
 }
 
-const NO_ACCESS = row('none', 'none', 'none', 'none', 'none', 'none')
+const NO_ACCESS = row('none', 'none', 'none', 'none', 'none', 'none', 'none')
 export const accessFor = (role: string) => MATRIX[role] ?? NO_ACCESS
 
 /** Module d'une route de l'espace mairie, d'après son adresse. Inconnue : administration (le plus restrictif). */
@@ -39,6 +40,7 @@ const PREFIXES: [string, Module][] = [
   ['/api/admin/facilities', 'contents'],
   ['/api/admin/voice-journals', 'contents'],
   ['/api/admin/uploads', 'contents'],
+  ['/api/admin/aids', 'aids'],
   ['/api/admin/quartiers', 'admin'],
   ['/api/admin/staff', 'admin'],
   ['/api/admin/audit', 'admin'],

@@ -4,7 +4,7 @@
  */
 import { createContext, useContext } from 'react'
 
-export const MODULES = ['reports', 'appointments', 'agenda', 'participation', 'contents', 'admin'] as const
+export const MODULES = ['reports', 'appointments', 'agenda', 'participation', 'contents', 'aids', 'admin'] as const
 export type Module = (typeof MODULES)[number]
 export type Access = 'none' | 'read' | 'full'
 export type AccessMap = Record<Module, Access>
@@ -15,10 +15,19 @@ export const MODULE_LABEL: Record<Module, string> = {
   agenda: 'Agenda',
   participation: 'Participation',
   contents: 'Contenus',
+  aids: 'Aides',
   admin: 'Administration',
 }
 
-export const NO_ACCESS: AccessMap = { reports: 'none', appointments: 'none', agenda: 'none', participation: 'none', contents: 'none', admin: 'none' }
+export const NO_ACCESS: AccessMap = {
+  reports: 'none',
+  appointments: 'none',
+  agenda: 'none',
+  participation: 'none',
+  contents: 'none',
+  aids: 'none',
+  admin: 'none',
+}
 
 export const AccessContext = createContext<AccessMap>(NO_ACCESS)
 

@@ -213,3 +213,57 @@ export interface VoiceJournal {
   audioUrl?: string
   publishedAt?: string
 }
+
+// ---------- Aides et financements ----------
+export type AidProgramKind = 'aide' | 'financement'
+export type AidCategory = 'projet' | 'association' | 'social' | 'autre'
+export type AidStatus = 'received' | 'review' | 'accepted' | 'refused'
+
+/** Aide publiée par la mairie (aide Tabaski, fonds pour les jeunes…). */
+export interface AidProgram {
+  id: string
+  kind: AidProgramKind
+  title: Localized
+  description: Localized
+  /** Pièces à fournir ; vide si rien de particulier. */
+  documents: Localized
+  /** Montant par bénéficiaire, en FCFA, s'il est fixé. */
+  amount?: number
+  deadline: string
+  open: boolean
+}
+
+/** Pour l'espace mairie : l'aide et le nombre de dossiers reçus. */
+export interface StaffAidProgram extends AidProgram {
+  closed: boolean
+  createdAt: string
+  counts: { total: number; pending: number; accepted: number }
+}
+
+/** Dossier tel que l'habitant le retrouve dans « Mon espace ». */
+export interface AidRequest {
+  reference: string
+  /** Absent : demande libre de financement. */
+  programId?: string
+  programTitle?: Localized
+  category?: AidCategory
+  projectTitle?: string
+  status: AidStatus
+  /** Réponse de la mairie, lisible par l'habitant. */
+  answer?: string
+  createdAt: string
+  decidedAt?: string
+}
+
+/** Dossier complet, pour les agents du module « aides ». */
+export interface StaffAidRequest extends AidRequest {
+  amount?: number
+  name: string
+  phone: string
+  quartierId?: string
+  message: string
+  /** Déposé par un agent pour un habitant. */
+  relay: boolean
+  photoUrls: string[]
+  voiceUrl?: string
+}

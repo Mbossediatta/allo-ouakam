@@ -17,6 +17,8 @@ const RendezVous = lazy(() => import('@/pages/public/RendezVous'))
 const Budget = lazy(() => import('@/pages/public/Budget'))
 const Consultation = lazy(() => import('@/pages/public/Consultation'))
 const Emploi = lazy(() => import('@/pages/public/Emploi'))
+const Aides = lazy(() => import('@/pages/public/Aides'))
+const DemandeAide = lazy(() => import('@/pages/public/DemandeAide'))
 const MonEspace = lazy(() => import('@/pages/public/MonEspace'))
 const InfoPage = lazy(() => import('@/pages/public/InfoPage'))
 const NotFound = lazy(() => import('@/pages/public/NotFound'))
@@ -29,6 +31,7 @@ const AdminBudget = lazy(() => import('@/pages/admin/BudgetAdmin'))
 const AdminNews = lazy(() => import('@/pages/admin/NewsAdmin'))
 const AdminRealisations = lazy(() => import('@/pages/admin/RealisationsAdmin'))
 const AdminJobs = lazy(() => import('@/pages/admin/JobsAdmin'))
+const AdminAids = lazy(() => import('@/pages/admin/AidsAdmin'))
 const AdminAgenda = lazy(() => import('@/pages/admin/Agenda'))
 const AdminConsultation = lazy(() => import('@/pages/admin/ConsultationAdmin'))
 const AdminJournal = lazy(() => import('@/pages/admin/Journal'))
@@ -56,6 +59,8 @@ const router = createBrowserRouter([
       { path: 'services/budget', element: <Budget />, handle: { title: 'budget.title', back: true } },
       { path: 'services/consultation', element: <Consultation />, handle: { title: 'consult.title', back: true } },
       { path: 'services/emploi', element: <Emploi />, handle: { title: 'jobs.title', back: true } },
+      { path: 'services/aides', element: <Aides />, handle: { title: 'aids.title', back: true } },
+      { path: 'services/aides/demande/:programId?', element: <DemandeAide />, handle: { title: 'aids.form.short', back: true } },
       { path: 'mon-espace', element: <MonEspace />, handle: { title: 'me.title' } },
       { path: 'contact', element: <InfoPage kind="contact" />, handle: { title: 'pages.contact.title', back: true } },
       { path: 'aide', element: <InfoPage kind="help" />, handle: { title: 'pages.help.title', back: true } },
@@ -73,6 +78,7 @@ const router = createBrowserRouter([
       { index: true, element: <AdminDashboard /> },
       { path: 'signalements', element: <AdminReports /> },
       { path: 'rendez-vous', element: <AdminAppointments /> },
+      { path: 'aides', element: <AdminAids /> },
       { path: 'budget', element: <AdminBudget /> },
       { path: 'actualites', element: <AdminNews /> },
       { path: 'chantiers', element: <AdminRealisations /> },

@@ -59,7 +59,7 @@ export default function JobsAdmin() {
       ) : data.length === 0 ? (
         <EmptyState title="Aucune offre en ligne" text="Publiez une première offre avec le bouton « Nouvelle offre »." />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card bg-white ring-1 ring-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
           {data.map((j) => {
             const expired = j.deadline < today
             return (
