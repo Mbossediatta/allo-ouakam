@@ -24,6 +24,7 @@ import { RELAY_ROLE } from '@/lib/relay'
 import { getSession } from '@/lib/staffAuth'
 import RelayDashboard from './RelayDashboard'
 import RelayStats from './RelayStats'
+import SuperDashboard from './SuperDashboard'
 import { useAdminAidRequests, useAdminBudget, useAdminReports, useAppointments, useQuartiers } from '@/data/queries'
 import type { Report, ReportType } from '@/data/types'
 import { formatDate } from '@/lib/format'
@@ -43,10 +44,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 export default function Dashboard() {
   // L'agent relais n'a que son propre tableau de bord : les signalements faits pour les habitants.
   if (getSession()?.role === RELAY_ROLE) return <RelayDashboard />
+  // Le super-admin arrive sur l'état du site ; la vue de la mairie reste à un clic.
+  if (getSession()?.role === 'Super-admin') return <SuperDashboard mairie={<StaffDashboard embedded />} />
   return <StaffDashboard />
 }
 
-function StaffDashboard() {
+/** embedded : affiché sous l'accueil du super-admin, qui a déjà son propre bandeau. */
+function StaffDashboard({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation()
   const session = getSession()
   const canSeeReports = useAccess('reports') !== 'none'
@@ -240,6 +244,7 @@ function StaffDashboard() {
   return (
     <div className="flex flex-col gap-4">
       {/* ---------- Bandeau d'accueil ---------- */}
+      {!embedded && (
       <Reveal>
         <section aria-labelledby="hello" className="relative isolate overflow-hidden rounded-3xl bg-night p-5 text-white shadow-card sm:px-6 sm:py-5">
           <div aria-hidden className="absolute -top-28 -right-20 -z-10 size-96 rounded-full bg-primary/35 blur-3xl" />
@@ -298,6 +303,7 @@ function StaffDashboard() {
           </div>
         </section>
       </Reveal>
+      )}
 
       {/* ---------- Tuiles ---------- */}
       {tiles.length > 0 && (

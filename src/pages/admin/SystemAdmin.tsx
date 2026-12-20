@@ -79,8 +79,7 @@ function last30(days: SystemOverview['visits']['days']) {
 }
 
 export default function SystemAdmin() {
-  const { data, isPending, isError, refetch, isFetching, dataUpdatedAt } = useSystem()
-
+  const { refetch, isFetching } = useSystem()
   return (
     <div className="flex flex-col gap-4">
       <AdminTitle title="Supervision du site" intro="Réservé au super-admin : fréquentation du portail, problèmes techniques, santé du système et activité des agents.">
@@ -94,7 +93,16 @@ export default function SystemAdmin() {
           Actualiser
         </Button>
       </AdminTitle>
+      <SystemBody />
+    </div>
+  )
+}
 
+/** Contenu de la supervision : repris tel quel sur l'accueil du super-admin. */
+export function SystemBody({ tiles = true }: { tiles?: boolean }) {
+  const { data, isPending, isError, refetch, dataUpdatedAt } = useSystem()
+  return (
+    <div className="flex flex-col gap-4">
       {isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : isPending ? (
@@ -109,7 +117,7 @@ export default function SystemAdmin() {
       ) : (
         <>
           <p className="-mt-1 text-xs text-ink-soft">Mis à jour {ago(new Date(dataUpdatedAt).toISOString())} · actualisation automatique chaque minute.</p>
-          <Tiles data={data} />
+          {tiles && <Tiles data={data} />}
           <Visits data={data} />
           <Problems errors={data.errors} />
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1fr_1.4fr]">
