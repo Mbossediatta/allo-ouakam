@@ -52,9 +52,21 @@ export async function adminRoutes(app: FastifyInstance, { db }: { db: Db }) {
     return row ? toStaffReport(row) : reply.code(404).send({ error: 'not-found' })
   })
 
+  // Suppression définitive (doublon, faux signalement…) : photos et vocaux partent avec, la trace reste au journal.
+  app.delete<IdParams>('/api/admin/reports/:id', async (req, reply) => {
+    const id = req.params.id.toUpperCase()
+    const deleted = await db.transaction(async (tx) => {
+      const [row] = await tx.query<ReportRow>(`DELETE FROM reports WHERE tracking_id = $1 RETURNING *`, [id])
+      if (row) await audit(tx, req.staff!, 'Signalement supprimé', row.tracking_id)
+      return row
+    })
+    return deleted ? { ok: true } : reply.code(404).send({ error: 'not-found' })
+  })
+
+  // Le journal ne se modifie pas : il ne fait que se lire. Les 2000 dernières actions suffisent à la recherche.
   app.get('/api/admin/audit', async () => {
     const rows = await db.query<{ at: Date | string; who: string; action: string; target: string }>(
-      `SELECT at, who, action, target FROM audit ORDER BY at DESC, id DESC LIMIT 300`,
+      `SELECT at, who, action, target FROM audit ORDER BY at DESC, id DESC LIMIT 2000`,
     )
     return rows.map((r) => ({ ...r, at: new Date(r.at).toISOString() }))
   })

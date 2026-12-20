@@ -5,11 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence } from 'motion/react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { adminApi } from '@/data/api'
 import { useArtisans, useQuartiers } from '@/data/queries'
 import { Button, EmptyState, ErrorState, SelectField, Skeleton, TextField } from '@/components/ui'
-import { AdminTitle, MutationFeedback } from './shared'
+import type { Artisan } from '@/data/types'
+import { AdminTitle, ConfirmDelete, EditButton, MutationFeedback } from './shared'
 import { SlidePanel } from './SlidePanel'
 
 const schema = z.object({
@@ -29,7 +30,7 @@ export default function ArtisansAdmin() {
   const { data, isPending, isError, refetch } = useArtisans()
   const quartiers = useQuartiers()
   const qc = useQueryClient()
-  const [adding, setAdding] = useState(false)
+  const [panel, setPanel] = useState<'new' | Artisan | null>(null)
   const refresh = () => void qc.invalidateQueries()
   const remove = useMutation({ mutationFn: adminApi.removeArtisan, onSuccess: refresh })
   const canEdit = useCanEdit('contents')
@@ -38,7 +39,7 @@ export default function ArtisansAdmin() {
     <div className="flex flex-col gap-4">
       <AdminTitle title="Annuaire des artisans" intro="Artisans et commerçants de Ouakam affichés dans l’onglet « Annuaire » de la page Emploi.">
         {canEdit && (
-          <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
+          <Button onClick={() => setPanel('new')} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
             Nouvel artisan
           </Button>
         )}
@@ -64,28 +65,24 @@ export default function ArtisansAdmin() {
               </div>
               <span className="text-sm whitespace-nowrap tabular-nums text-ink-soft">{formatPhone(a.phone)}</span>
               {canEdit && (
-              <button
-                type="button"
-                disabled={remove.isPending}
-                onClick={() => remove.mutate(a.id)}
-                aria-busy={remove.isPending || undefined}
-                className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-primary-soft hover:text-primary disabled:opacity-50"
-                aria-label={`Retirer « ${a.name} » de l’annuaire`}
-              >
-                <Trash2 className="size-4" aria-hidden />
-              </button>
+                <div className="flex items-center gap-0.5">
+                  <EditButton label={`Modifier « ${a.name} »`} onClick={() => setPanel(a)} />
+                  <ConfirmDelete label={`Retirer « ${a.name} » de l’annuaire`} pending={remove.isPending} onConfirm={() => remove.mutate(a.id)} />
+                </div>
               )}
             </li>
           ))}
         </ul>
       )}
 
-      <AnimatePresence>{adding && <NewArtisan onClose={() => setAdding(false)} onDone={refresh} />}</AnimatePresence>
+      <AnimatePresence>
+        {panel && <ArtisanForm key={panel === 'new' ? 'new' : panel.id} item={panel === 'new' ? undefined : panel} onClose={() => setPanel(null)} onDone={refresh} />}
+      </AnimatePresence>
     </div>
   )
 }
 
-function NewArtisan({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function ArtisanForm({ item, onClose, onDone }: { item?: Artisan; onClose: () => void; onDone: () => void }) {
   const quartiers = useQuartiers()
   const {
     register,
@@ -95,14 +92,18 @@ function NewArtisan({ onClose, onDone }: { onClose: () => void; onDone: () => vo
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { quartierId: quartiers.data?.[0]?.id ?? '', tradeWo: '' },
+    defaultValues: item
+      ? { name: item.name, tradeFr: item.trade.fr, tradeWo: item.trade.wo, quartierId: item.quartierId, phone: formatPhone(item.phone) }
+      : { quartierId: quartiers.data?.[0]?.id ?? '', tradeWo: '' },
   })
   useEffect(() => {
     if (!getValues('quartierId') && quartiers.data?.[0]) setValue('quartierId', quartiers.data[0].id)
   }, [getValues, quartiers.data, setValue])
   const add = useMutation({
-    mutationFn: (v: Values) =>
-      adminApi.addArtisan({ name: v.name, trade: { fr: v.tradeFr, wo: v.tradeWo }, quartierId: v.quartierId, phone: v.phone }),
+    mutationFn: (v: Values) => {
+      const input = { name: v.name, trade: { fr: v.tradeFr, wo: v.tradeWo }, quartierId: v.quartierId, phone: v.phone }
+      return item ? adminApi.updateArtisan(item.id, input) : adminApi.addArtisan(input)
+    },
     onSuccess: () => {
       onDone()
       onClose()
@@ -110,11 +111,11 @@ function NewArtisan({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   })
   return (
     <SlidePanel
-      title="Nouvel artisan"
+      title={item ? 'Modifier l’artisan' : 'Nouvel artisan'}
       onClose={onClose}
       footer={
         <Button form="new-artisan" type="submit" loading={add.isPending} className="w-full">
-          Ajouter à l’annuaire
+          {item ? 'Enregistrer les modifications' : 'Ajouter à l’annuaire'}
         </Button>
       }
     >

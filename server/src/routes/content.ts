@@ -169,6 +169,17 @@ export async function contentRoutes(app: FastifyInstance, { db }: { db: Db }) {
       await audit(db, req.staff!, 'Communiqué publié', a.title.fr)
       return reply.code(201).send(toAnnouncement(row!))
     })
+    admin.put<{ Params: { id: string } }>('/api/admin/announcements/:id', async (req, reply) => {
+      const a = parse(announcementInput, req.body, reply)
+      if (!a) return
+      const [row] = await db.query<AnnouncementRow>(
+        `UPDATE announcements SET title = $2, body = $3, tag = $4, photo = $5, audio_url = $6 WHERE id = $1 RETURNING *`,
+        [Number(req.params.id) || 0, a.title, a.body, a.tag ?? null, a.photo ?? null, a.audioUrl ?? null],
+      )
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Communiqué modifié', a.title.fr)
+      return toAnnouncement(row)
+    })
     admin.delete<{ Params: { id: string } }>('/api/admin/announcements/:id', async (req, reply) => {
       const [row] = await db.query<AnnouncementRow>(`DELETE FROM announcements WHERE id = $1 RETURNING *`, [Number(req.params.id) || 0])
       if (!row) return reply.code(404).send({ error: 'not-found' })
@@ -201,6 +212,23 @@ export async function contentRoutes(app: FastifyInstance, { db }: { db: Db }) {
       await audit(db, req.staff!, `Chantier passé « ${STATUS_LABEL[s.status]} »`, row.title.fr)
       return toRealisation(row, true)
     })
+    // La vidéo et ses crédits ne se changent pas ici : ils restent tels quels.
+    admin.put<{ Params: { id: string } }>('/api/admin/realisations/:id', async (req, reply) => {
+      const r = parse(realisationInput, req.body, reply)
+      if (!r) return
+      const [q] = await db.query<QuartierRow>(`SELECT * FROM quartiers WHERE id = $1`, [r.quartierId])
+      if (!q) return reply.code(400).send({ error: 'unknown-quartier' })
+      const [row] = await db.query<RealisationRow>(
+        `UPDATE realisations SET title = $2, summary = $3, quartier_id = $4, status = $5, date = $6, cost = $7,
+           partners = COALESCE($8, partners), category = $9, photo = $10, photo_before = $11, lat = $12, lng = $13
+         WHERE id = $1 RETURNING *`,
+        [Number(req.params.id) || 0, r.title, r.summary, r.quartierId, r.status, r.date, r.cost ?? null,
+          r.partners ? JSON.stringify(r.partners) : null, r.category, r.photo ?? null, r.photoBefore ?? null, q.lat, q.lng],
+      )
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Chantier modifié', r.title.fr)
+      return toRealisation(row, true)
+    })
     admin.delete<{ Params: { id: string } }>('/api/admin/realisations/:id', async (req, reply) => {
       const [row] = await db.query<RealisationRow>(`DELETE FROM realisations WHERE id = $1 RETURNING *`, [Number(req.params.id) || 0])
       if (!row) return reply.code(404).send({ error: 'not-found' })
@@ -220,6 +248,18 @@ export async function contentRoutes(app: FastifyInstance, { db }: { db: Db }) {
       )
       await audit(db, req.staff!, 'Offre publiée', j.title)
       return reply.code(201).send(toJob(row!))
+    })
+    admin.put<{ Params: { id: string } }>('/api/admin/jobs/:id', async (req, reply) => {
+      const j = parse(jobInput, req.body, reply)
+      if (!j) return
+      if (!(await quartierExists(j.quartierId))) return reply.code(400).send({ error: 'unknown-quartier' })
+      const [row] = await db.query<JobRow>(
+        `UPDATE jobs SET kind = $2, title = $3, organisation = $4, quartier_id = $5, deadline = $6, contact = $7 WHERE id = $1 RETURNING *`,
+        [Number(req.params.id) || 0, j.kind, j.title, j.organisation, j.quartierId, j.deadline, j.contact],
+      )
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Offre modifiée', j.title)
+      return toJob(row)
     })
     admin.delete<{ Params: { id: string } }>('/api/admin/jobs/:id', async (req, reply) => {
       const [row] = await db.query<JobRow>(`DELETE FROM jobs WHERE id = $1 RETURNING *`, [Number(req.params.id) || 0])

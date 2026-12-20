@@ -287,6 +287,17 @@ const MIGRATIONS: string[] = [
   ALTER TABLE files ADD COLUMN aid_request_id text REFERENCES aid_requests(reference) ON DELETE CASCADE;
   CREATE INDEX files_aid_request_idx ON files(aid_request_id);
   `,
+
+  // 11 — alertes aux habitants (coupure d'eau, nettoyage, sécurité…) : bandeau en haut du portail jusqu'à leur dernier jour.
+  `
+  CREATE TABLE alerts (
+    id          serial PRIMARY KEY,
+    level       text NOT NULL,
+    message     jsonb NOT NULL,
+    ends_on     text NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now()
+  );
+  `,
 ]
 
 export async function migrate(db: Db) {

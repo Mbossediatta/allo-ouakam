@@ -16,7 +16,8 @@ import { day, iso, localized, parse, today } from '../validation.js'
 export const PROGRAM_KINDS = ['aide', 'financement'] as const
 /** Demande libre (sans dispositif) : ce pour quoi l'habitant demande un financement. */
 export const REQUEST_CATEGORIES = ['projet', 'association', 'social', 'autre'] as const
-export const AID_STATUSES = ['received', 'review', 'accepted', 'refused'] as const
+/** delivered : aide remise au bénéficiaire (après acceptation). */
+export const AID_STATUSES = ['received', 'review', 'accepted', 'refused', 'delivered'] as const
 type AidStatus = (typeof AID_STATUSES)[number]
 
 const FILE_ID = /^[A-Za-z0-9_-]{24}$/
@@ -59,7 +60,7 @@ const toStaffProgram = (p: ProgramRow) => ({
 const PROGRAMS_WITH_COUNTS = `SELECT p.*,
   (SELECT count(*)::int FROM aid_requests r WHERE r.program_id = p.id) AS total,
   (SELECT count(*)::int FROM aid_requests r WHERE r.program_id = p.id AND r.status IN ('received', 'review')) AS pending,
-  (SELECT count(*)::int FROM aid_requests r WHERE r.program_id = p.id AND r.status = 'accepted') AS accepted
+  (SELECT count(*)::int FROM aid_requests r WHERE r.program_id = p.id AND r.status IN ('accepted', 'delivered')) AS accepted
   FROM aid_programs p`
 
 type RequestRow = {
@@ -156,6 +157,7 @@ const STATUS_ACTION: Record<AidStatus, string> = {
   review: 'Dossier d’aide mis à l’étude',
   accepted: 'Dossier d’aide accepté',
   refused: 'Dossier d’aide non retenu',
+  delivered: 'Aide remise au bénéficiaire',
 }
 
 const fail = (statusCode: number, code: string) => Object.assign(new Error(code), { statusCode, code })
@@ -285,9 +287,9 @@ export async function aidsRoutes(app: FastifyInstance, { db }: { db: Db }) {
     admin.post<{ Params: { reference: string } }>('/api/admin/aids/requests/:reference/status', async (req, reply) => {
       const s = parse(z.object({ status: z.enum(AID_STATUSES), answer: z.string().trim().max(600).optional() }), req.body, reply)
       if (!s) return
-      const decided = s.status === 'accepted' || s.status === 'refused'
+      const decided = s.status === 'accepted' || s.status === 'refused' || s.status === 'delivered'
       const updated = await db.query(
-        `UPDATE aid_requests SET status = $2, answer = COALESCE($3, answer), decided_at = ${decided ? 'now()' : 'NULL'}
+        `UPDATE aid_requests SET status = $2, answer = COALESCE($3, answer), decided_at = ${decided ? 'COALESCE(decided_at, now())' : 'NULL'}
          WHERE reference = $1 RETURNING reference`,
         [req.params.reference, s.status, s.answer || null],
       )
@@ -295,6 +297,13 @@ export async function aidsRoutes(app: FastifyInstance, { db }: { db: Db }) {
       await audit(db, req.staff!, STATUS_ACTION[s.status], req.params.reference)
       const [row] = await db.query<RequestRow>(`${REQUESTS} WHERE r.reference = $1`, [req.params.reference])
       return toStaffRequest(row!)
+    })
+    // Suppression définitive (doublon, dépôt par erreur) : les pièces jointes partent avec, la trace reste au journal.
+    admin.delete<{ Params: { reference: string } }>('/api/admin/aids/requests/:reference', async (req, reply) => {
+      const [row] = await db.query<RequestRow>(`DELETE FROM aid_requests WHERE reference = $1 RETURNING *`, [req.params.reference])
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Dossier d’aide supprimé', `${row.reference} · ${row.name}`)
+      return { ok: true }
     })
   })
 }

@@ -15,6 +15,7 @@ export const useAnnouncement = (id: string) =>
 export const useVoiceJournal = () => useQuery({ queryKey: ['voiceJournal'], queryFn: api.voiceJournal })
 export const useJobs = () => useQuery({ queryKey: ['jobs'], queryFn: api.jobs })
 export const useAids = () => useQuery({ queryKey: ['aids'], queryFn: api.aids })
+export const useAlerts = () => useQuery({ queryKey: ['alerts'], queryFn: api.alerts, staleTime: 60_000 })
 export const useMyAidRequests = (phone: string) =>
   useQuery({ queryKey: ['myAidRequests', phone], queryFn: () => api.myAidRequests(phone), enabled: !!phone })
 export const useArtisans = () => useQuery({ queryKey: ['artisans'], queryFn: api.artisans })
@@ -47,6 +48,7 @@ export const useRelayStats = (enabled = true) => useQuery({ queryKey: ['admin', 
 export const useStaff = () => useQuery({ queryKey: ['admin', 'staff'], queryFn: adminApi.staff })
 export const useAdminRealisations = () => useQuery({ queryKey: ['admin', 'realisations'], queryFn: adminApi.realisations })
 export const useAdminJobs = () => useQuery({ queryKey: ['admin', 'jobs'], queryFn: adminApi.jobs })
+export const useAdminAlerts = () => useQuery({ queryKey: ['admin', 'alerts'], queryFn: adminApi.adminAlerts })
 export const useAdminAidPrograms = () => useQuery({ queryKey: ['admin', 'aidPrograms'], queryFn: adminApi.aidPrograms })
 export const useAdminAidRequests = (enabled = true) => useQuery({ queryKey: ['admin', 'aidRequests'], queryFn: adminApi.aidRequests, enabled })
 export const useAdminSlots = () => useQuery({ queryKey: ['admin', 'slots'], queryFn: adminApi.slots })

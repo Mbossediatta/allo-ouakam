@@ -5,12 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence } from 'motion/react'
-import { Construction, HeartPulse, Plus, School, Store, Trash2 } from 'lucide-react'
+import { Construction, HeartPulse, Plus, School, Store } from 'lucide-react'
 import { adminApi } from '@/data/api'
 import { useFacilities, useQuartiers } from '@/data/queries'
 import type { Facility } from '@/data/types'
 import { Button, EmptyState, ErrorState, SelectField, Skeleton, TextField } from '@/components/ui'
-import { AdminTitle, MutationFeedback } from './shared'
+import { AdminTitle, ConfirmDelete, EditButton, MutationFeedback } from './shared'
 import { SlidePanel } from './SlidePanel'
 
 const KINDS: { kind: Facility['kind']; label: string; icon: typeof School; color: string }[] = [
@@ -36,7 +36,7 @@ export default function FacilitiesAdmin() {
   const { data, isPending, isError, refetch } = useFacilities()
   const quartiers = useQuartiers()
   const qc = useQueryClient()
-  const [adding, setAdding] = useState(false)
+  const [panel, setPanel] = useState<'new' | Facility | null>(null)
   const refresh = () => void qc.invalidateQueries()
   const remove = useMutation({ mutationFn: adminApi.removeFacility, onSuccess: refresh })
   const canEdit = useCanEdit('contents')
@@ -49,7 +49,7 @@ export default function FacilitiesAdmin() {
         intro="Écoles, structures de santé, marchés et chantiers affichés sur la carte « Ouakam en chiffres ». Les écoles et structures de santé rattachées à un quartier sont comptées dans ses statistiques."
       >
         {canEdit && (
-          <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
+          <Button onClick={() => setPanel('new')} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
             Nouvel équipement
           </Button>
         )}
@@ -79,16 +79,10 @@ export default function FacilitiesAdmin() {
                   </p>
                 </div>
                 {canEdit && (
-                <button
-                  type="button"
-                  disabled={remove.isPending}
-                  onClick={() => remove.mutate(f.id)}
-                  aria-busy={remove.isPending || undefined}
-                  className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-primary-soft hover:text-primary disabled:opacity-50"
-                  aria-label={`Retirer « ${f.name} » de la carte`}
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </button>
+                  <div className="flex items-center gap-0.5">
+                    <EditButton label={`Modifier « ${f.name} »`} onClick={() => setPanel(f)} />
+                    <ConfirmDelete label={`Retirer « ${f.name} » de la carte`} pending={remove.isPending} onConfirm={() => remove.mutate(f.id)} />
+                  </div>
                 )}
               </li>
             )
@@ -96,12 +90,14 @@ export default function FacilitiesAdmin() {
         </ul>
       )}
 
-      <AnimatePresence>{adding && <NewFacility onClose={() => setAdding(false)} onDone={refresh} />}</AnimatePresence>
+      <AnimatePresence>
+        {panel && <FacilityForm key={panel === 'new' ? 'new' : panel.id} item={panel === 'new' ? undefined : panel} onClose={() => setPanel(null)} onDone={refresh} />}
+      </AnimatePresence>
     </div>
   )
 }
 
-function NewFacility({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function FacilityForm({ item, onClose, onDone }: { item?: Facility; onClose: () => void; onDone: () => void }) {
   const quartiers = useQuartiers()
   const {
     register,
@@ -111,14 +107,18 @@ function NewFacility({ onClose, onDone }: { onClose: () => void; onDone: () => v
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { kind: 'ecole', quartierId: quartiers.data?.[0]?.id ?? '', lat: '', lng: '' },
+    defaultValues: item
+      ? { kind: item.kind, name: item.name, quartierId: item.quartierId ?? '', lat: String(item.lat), lng: String(item.lng) }
+      : { kind: 'ecole', quartierId: quartiers.data?.[0]?.id ?? '', lat: '', lng: '' },
   })
   useEffect(() => {
-    if (!getValues('quartierId') && quartiers.data?.[0]) setValue('quartierId', quartiers.data[0].id)
-  }, [getValues, quartiers.data, setValue])
+    if (!item && !getValues('quartierId') && quartiers.data?.[0]) setValue('quartierId', quartiers.data[0].id)
+  }, [item, getValues, quartiers.data, setValue])
   const add = useMutation({
-    mutationFn: (v: Values) =>
-      adminApi.addFacility({ kind: v.kind, name: v.name, quartierId: v.quartierId || undefined, lat: Number(v.lat), lng: Number(v.lng) }),
+    mutationFn: (v: Values) => {
+      const input = { kind: v.kind, name: v.name, quartierId: v.quartierId || undefined, lat: Number(v.lat), lng: Number(v.lng) }
+      return item ? adminApi.updateFacility(item.id, input) : adminApi.addFacility(input)
+    },
     onSuccess: () => {
       onDone()
       onClose()
@@ -126,11 +126,11 @@ function NewFacility({ onClose, onDone }: { onClose: () => void; onDone: () => v
   })
   return (
     <SlidePanel
-      title="Nouvel équipement"
+      title={item ? 'Modifier l’équipement' : 'Nouvel équipement'}
       onClose={onClose}
       footer={
         <Button form="new-facility" type="submit" loading={add.isPending} className="w-full">
-          Ajouter à la carte
+          {item ? 'Enregistrer les modifications' : 'Ajouter à la carte'}
         </Button>
       }
     >

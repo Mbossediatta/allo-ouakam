@@ -218,6 +218,16 @@
       "budgetDays_one": "Fin du vote dans {{count}} jour",
       "budgetDays_other": "Fin du vote dans {{count}} jours",
       "mayor": "Prochain rendez-vous libre avec le maire"
+    },
+    "aid": {
+      "kicker": "Aide de la mairie",
+      "kickerFunding": "Financement de la mairie",
+      "until": "Dépôt des demandes jusqu’au {{date}}",
+      "daysLeft_one": "Dernier jour demain",
+      "daysLeft_other": "Plus que {{count}} jours",
+      "lastDay": "Dernier jour aujourd’hui",
+      "apply": "Déposer ma demande",
+      "all": "Voir les {{count}} aides ouvertes"
     }
   },
   "real": {
@@ -503,7 +513,8 @@
       "received": "Reçue",
       "review": "En étude",
       "accepted": "Acceptée",
-      "refused": "Non retenue"
+      "refused": "Non retenue",
+      "delivered": "Aide remise"
     },
     "categories": {
       "projet": "Projet ou activité (commerce, atelier, GIE…)",
@@ -750,5 +761,10 @@
     "row": "Installer l’application",
     "button": "Installer",
     "later": "Plus tard"
+  },
+  "alerts": {
+    "urgent": "Alerte",
+    "info": "Info mairie",
+    "hide": "Masquer cette alerte"
   }
 }

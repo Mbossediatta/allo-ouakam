@@ -13,7 +13,7 @@ import { formatDate, maskPhone } from '@/lib/format'
 import { reportWaLink } from '@/lib/whatsapp'
 import { Button, cn, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { EASE } from '@/components/motion'
-import { AdminTitle, ago, DEFAULT_SERVICE, MutationFeedback, quartierName, reportState, SERVICES, STATE_LABEL, StatePill, type ReportState } from './shared'
+import { AdminTitle, ago, ConfirmDelete, DEFAULT_SERVICE, MutationFeedback, quartierName, reportState, SERVICES, STATE_LABEL, StatePill, type ReportState } from './shared'
 
 const TYPES: ReportType[] = ['route', 'eclairage', 'dechets', 'eau', 'inondation', 'securite', 'bruit', 'autre']
 const STATES: (ReportState | 'all')[] = ['all', 'todo', 'service', 'done']
@@ -183,6 +183,13 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
   const forward = useMutation({ mutationFn: () => adminApi.forward(r.trackingId, service), onSuccess: done })
   const resolve = useMutation({ mutationFn: () => adminApi.resolve(r.trackingId, note), onSuccess: done })
   const reopen = useMutation({ mutationFn: () => adminApi.reopen(r.trackingId), onSuccess: done })
+  const remove = useMutation({
+    mutationFn: () => adminApi.removeReport(r.trackingId),
+    onSuccess: () => {
+      onClose()
+      done()
+    },
+  })
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -281,12 +288,19 @@ function ReportPanel({ report: r, quartiers, onClose }: { report: Report; quarti
               ))}
             </ol>
           </section>
+
+          {canEdit && (
+            <section className="mt-auto border-t border-line pt-4">
+              <p className="mb-2 text-xs text-ink-soft">Doublon, message vide ou erreur ? Vous pouvez retirer ce signalement. La suppression reste inscrite au journal d’activité.</p>
+              <ConfirmDelete label="Supprimer ce signalement" text="Supprimer ce signalement" pending={remove.isPending} onConfirm={() => remove.mutate()} />
+            </section>
+          )}
         </div>
 
         {/* Action principale selon l'étape */}
         <footer className="border-t border-line bg-surface-alt px-5 py-4">
           <MutationFeedback
-            error={forward.error ?? resolve.error ?? reopen.error}
+            error={forward.error ?? resolve.error ?? reopen.error ?? remove.error}
             success={
               reopen.isSuccess && state === 'service'
                 ? 'Signalement rouvert.'

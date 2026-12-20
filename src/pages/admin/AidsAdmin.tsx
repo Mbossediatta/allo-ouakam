@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence } from 'motion/react'
-import { Check, Download, Lock, LockOpen, Pencil, Phone, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
+import { Check, CircleCheckBig, Download, PackageCheck, Phone, Plus, RotateCcw, Search, UserRound, X } from 'lucide-react'
 import { adminApi, type AidProgramInput } from '@/data/api'
 import { fileUrl } from '@/data/http'
 import { useAdminAidPrograms, useAdminAidRequests, useQuartiers } from '@/data/queries'
@@ -13,15 +13,16 @@ import { formatDate, formatFCFA } from '@/lib/format'
 import { useCanEdit } from '@/lib/permissions'
 import { Button, EmptyState, ErrorState, SelectField, Skeleton, TextArea, TextField, cn } from '@/components/ui'
 import { StaggerItem, StaggerList } from '@/components/motion'
-import { AdminTitle, ago, MutationFeedback } from './shared'
+import { AdminTitle, ago, ConfirmDelete, EditButton, MutationFeedback } from './shared'
 import { SlidePanel } from './SlidePanel'
 
-const STATUS_LABEL: Record<AidStatus, string> = { received: 'Reçu', review: 'En étude', accepted: 'Accepté', refused: 'Non retenu' }
+const STATUS_LABEL: Record<AidStatus, string> = { received: 'Reçu', review: 'En étude', accepted: 'Accepté', refused: 'Non retenu', delivered: 'Aide remise' }
 const STATUS_STYLE: Record<AidStatus, string> = {
   received: 'bg-warning/10 text-warning',
   review: 'bg-info/10 text-info',
   accepted: 'bg-success/10 text-success',
   refused: 'bg-ink/5 text-ink-soft',
+  delivered: 'bg-success text-white',
 }
 const KIND_LABEL: Record<AidProgramKind, string> = { aide: 'Aide', financement: 'Financement' }
 const CATEGORY_LABEL: Record<AidCategory, string> = {
@@ -31,10 +32,11 @@ const CATEGORY_LABEL: Record<AidCategory, string> = {
   autre: 'Autre',
 }
 
-type StatusFilter = 'todo' | 'accepted' | 'refused' | 'all'
+type StatusFilter = 'todo' | 'accepted' | 'delivered' | 'refused' | 'all'
 const FILTERS: { value: StatusFilter; label: string; match: (s: AidStatus) => boolean }[] = [
   { value: 'todo', label: 'À étudier', match: (s) => s === 'received' || s === 'review' },
-  { value: 'accepted', label: 'Acceptés', match: (s) => s === 'accepted' },
+  { value: 'accepted', label: 'À remettre', match: (s) => s === 'accepted' },
+  { value: 'delivered', label: 'Aides remises', match: (s) => s === 'delivered' },
   { value: 'refused', label: 'Non retenus', match: (s) => s === 'refused' },
   { value: 'all', label: 'Tous', match: () => true },
 ]
@@ -178,6 +180,10 @@ function Requests() {
 
 function RequestCard({ r, quartier, onDecide }: { r: StaffAidRequest; quartier: string; onDecide: () => void }) {
   const canEdit = useCanEdit('aids')
+  const qc = useQueryClient()
+  const refresh = () => void qc.invalidateQueries({ queryKey: ['admin'] })
+  const remove = useMutation({ mutationFn: () => adminApi.removeAidRequest(r.reference), onSuccess: refresh })
+  const deliver = useMutation({ mutationFn: () => adminApi.setAidRequest(r.reference, 'delivered'), onSuccess: refresh })
   return (
     <article className="flex h-full flex-col gap-3 rounded-2xl bg-white shadow-sm p-4 ring-1 ring-line">
       <div className="flex items-start justify-between gap-3">
@@ -229,11 +235,20 @@ function RequestCard({ r, quartier, onDecide }: { r: StaffAidRequest; quartier: 
           {r.reference} · déposé {ago(r.createdAt)}
         </span>
         {canEdit && (
-          <Button className="min-h-9 px-4 text-sm" onClick={onDecide}>
-            {r.status === 'accepted' || r.status === 'refused' ? 'Modifier la réponse' : 'Répondre'}
-          </Button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <ConfirmDelete label={`Supprimer le dossier ${r.reference}`} pending={remove.isPending} onConfirm={() => remove.mutate()} />
+            {r.status === 'accepted' && (
+              <Button variant="whatsapp" className="min-h-9 px-4 text-sm" loading={deliver.isPending} onClick={() => deliver.mutate()} icon={<PackageCheck className="size-4" aria-hidden />}>
+                Aide remise
+              </Button>
+            )}
+            <Button variant={r.status === 'accepted' ? 'ghost' : 'primary'} className="min-h-9 px-4 text-sm" onClick={onDecide}>
+              {r.status === 'received' || r.status === 'review' ? 'Répondre' : 'Modifier'}
+            </Button>
+          </div>
         )}
       </div>
+      <MutationFeedback error={remove.error ?? deliver.error} />
     </article>
   )
 }
@@ -272,6 +287,7 @@ function Decide({ request, onClose }: { request: StaffAidRequest; onClose: () =>
               ['review', 'En étude', 'Le dossier est en cours d’examen.', Search],
               ['accepted', 'Accepté', 'L’habitant est prévenu dans son espace.', Check],
               ['refused', 'Non retenu', 'Expliquez brièvement pourquoi.', X],
+              ['delivered', 'Aide remise', 'Le bénéficiaire a reçu son aide : le dossier est terminé.', PackageCheck],
             ] as const
           ).map(([value, label, hint, Icon]) => (
             <label
@@ -331,7 +347,7 @@ function Programs() {
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
           {data.map((p) => {
-            const state = p.closed ? 'Fermée' : p.deadline < today ? 'Date passée' : 'Ouverte'
+            const state = p.closed ? 'Terminée' : p.deadline < today ? 'Date passée' : 'Ouverte'
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                 <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', p.open ? 'bg-success/10 text-success' : 'bg-ink/5 text-ink-soft')}>{state}</span>
@@ -348,22 +364,20 @@ function Programs() {
                   {p.counts.accepted > 1 ? 's' : ''}
                 </p>
                 {canEdit && (
-                  <div className="flex gap-1">
-                    <IconButton label={`Modifier « ${p.title.fr} »`} onClick={() => setEditing(p)}>
-                      <Pencil className="size-4" aria-hidden />
-                    </IconButton>
-                    <IconButton
-                      label={p.closed ? `Rouvrir le dépôt pour « ${p.title.fr} »` : `Fermer le dépôt pour « ${p.title.fr} »`}
+                  <div className="flex flex-wrap items-center gap-1">
+                    <EditButton label={`Modifier « ${p.title.fr} »`} onClick={() => setEditing(p)} />
+                    {p.counts.total === 0 && (
+                      <ConfirmDelete label={`Retirer « ${p.title.fr} »`} pending={remove.isPending} onConfirm={() => remove.mutate(p.id)} />
+                    )}
+                    <Button
+                      variant={p.closed ? 'secondary' : 'ghost'}
+                      className="min-h-9 px-3 text-sm"
                       disabled={toggle.isPending}
                       onClick={() => toggle.mutate(p)}
+                      icon={p.closed ? <RotateCcw className="size-4" aria-hidden /> : <CircleCheckBig className="size-4" aria-hidden />}
                     >
-                      {p.closed ? <LockOpen className="size-4" aria-hidden /> : <Lock className="size-4" aria-hidden />}
-                    </IconButton>
-                    {p.counts.total === 0 && (
-                      <IconButton label={`Retirer « ${p.title.fr} »`} disabled={remove.isPending} onClick={() => remove.mutate(p.id)}>
-                        <Trash2 className="size-4" aria-hidden />
-                      </IconButton>
-                    )}
+                      {p.closed ? 'Rouvrir' : 'Marquer comme terminée'}
+                    </Button>
                   </div>
                 )}
               </li>
@@ -375,21 +389,6 @@ function Programs() {
         {editing && <ProgramForm program={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onDone={refresh} />}
       </AnimatePresence>
     </>
-  )
-}
-
-function IconButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-primary-soft hover:text-primary disabled:opacity-50"
-    >
-      {children}
-    </button>
   )
 }
 

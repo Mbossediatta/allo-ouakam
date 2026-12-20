@@ -5,13 +5,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence } from 'motion/react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { adminApi } from '@/data/api'
 import { useAdminJobs, useQuartiers } from '@/data/queries'
 import type { JobOffer } from '@/data/types'
 import { formatDate } from '@/lib/format'
 import { Button, EmptyState, ErrorState, SelectField, Skeleton, TextField, cn } from '@/components/ui'
-import { AdminTitle, MutationFeedback } from './shared'
+import { AdminTitle, ConfirmDelete, EditButton, MutationFeedback } from './shared'
 import { SlidePanel } from './SlidePanel'
 
 const KIND: Record<JobOffer['kind'], string> = { emploi: 'Emploi', stage: 'Stage', formation: 'Formation' }
@@ -35,7 +35,7 @@ export default function JobsAdmin() {
   const { data, isPending, isError, refetch } = useAdminJobs()
   const quartiers = useQuartiers()
   const qc = useQueryClient()
-  const [adding, setAdding] = useState(false)
+  const [panel, setPanel] = useState<'new' | JobOffer | null>(null)
   const refresh = () => void qc.invalidateQueries()
   const remove = useMutation({ mutationFn: adminApi.removeJob, onSuccess: refresh })
   const canEdit = useCanEdit('contents')
@@ -45,7 +45,7 @@ export default function JobsAdmin() {
     <div className="flex flex-col gap-4">
       <AdminTitle title="Emploi et formations" intro="Offres d’emploi, stages et formations affichés aux habitants.">
         {canEdit && (
-          <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
+          <Button onClick={() => setPanel('new')} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
             Nouvelle offre
           </Button>
         )}
@@ -76,16 +76,10 @@ export default function JobsAdmin() {
                   {formatDate(j.deadline, 'fr', { day: 'numeric', month: 'short' })}
                 </span>
                 {canEdit && (
-                <button
-                  type="button"
-                  disabled={remove.isPending}
-                  onClick={() => remove.mutate(j.id)}
-                  aria-busy={remove.isPending || undefined}
-                  className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-primary-soft hover:text-primary disabled:opacity-50"
-                  aria-label={`Retirer « ${j.title} »`}
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </button>
+                  <div className="flex items-center gap-0.5">
+                    <EditButton label={`Modifier « ${j.title} »`} onClick={() => setPanel(j)} />
+                    <ConfirmDelete label={`Retirer « ${j.title} »`} pending={remove.isPending} onConfirm={() => remove.mutate(j.id)} />
+                  </div>
                 )}
               </li>
             )
@@ -93,12 +87,14 @@ export default function JobsAdmin() {
         </ul>
       )}
 
-      <AnimatePresence>{adding && <NewJob onClose={() => setAdding(false)} onDone={refresh} />}</AnimatePresence>
+      <AnimatePresence>
+        {panel && <JobForm key={panel === 'new' ? 'new' : panel.id} job={panel === 'new' ? undefined : panel} onClose={() => setPanel(null)} onDone={refresh} />}
+      </AnimatePresence>
     </div>
   )
 }
 
-function NewJob({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function JobForm({ job, onClose, onDone }: { job?: JobOffer; onClose: () => void; onDone: () => void }) {
   const quartiers = useQuartiers()
   const {
     register,
@@ -108,13 +104,15 @@ function NewJob({ onClose, onDone }: { onClose: () => void; onDone: () => void }
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { kind: 'emploi', quartierId: quartiers.data?.[0]?.id ?? '', organisation: 'Mairie de Ouakam' },
+    defaultValues: job
+      ? { title: job.title, organisation: job.organisation, kind: job.kind, quartierId: job.quartierId, deadline: job.deadline, contact: job.contact }
+      : { kind: 'emploi', quartierId: quartiers.data?.[0]?.id ?? '', organisation: 'Mairie de Ouakam' },
   })
   useEffect(() => {
     if (!getValues('quartierId') && quartiers.data?.[0]) setValue('quartierId', quartiers.data[0].id)
   }, [getValues, quartiers.data, setValue])
   const add = useMutation({
-    mutationFn: adminApi.addJob,
+    mutationFn: (v: Values) => (job ? adminApi.updateJob(job.id, v) : adminApi.addJob(v)),
     onSuccess: () => {
       onDone()
       onClose()
@@ -122,11 +120,11 @@ function NewJob({ onClose, onDone }: { onClose: () => void; onDone: () => void }
   })
   return (
     <SlidePanel
-      title="Nouvelle offre"
+      title={job ? 'Modifier l’offre' : 'Nouvelle offre'}
       onClose={onClose}
       footer={
         <Button form="new-job" type="submit" loading={add.isPending} className="w-full">
-          Publier l’offre
+          {job ? 'Enregistrer les modifications' : 'Publier l’offre'}
         </Button>
       }
     >

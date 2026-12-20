@@ -14,6 +14,7 @@ import { territoryRoutes } from './routes/territory.js'
 import { filesRoutes } from './routes/files.js'
 import { relayRoutes } from './routes/relay.js'
 import { aidsRoutes } from './routes/aids.js'
+import { alertsRoutes } from './routes/alerts.js'
 
 export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boolean } = {}) {
   const app = Fastify({
@@ -64,6 +65,7 @@ export async function buildApp(db: Db, opts: { logger?: boolean; rateLimit?: boo
   await app.register(territoryRoutes, { db })
   await app.register(relayRoutes, { db })
   await app.register(aidsRoutes, { db })
+  await app.register(alertsRoutes, { db })
   await app.register(filesRoutes, { db })
   return app
 }

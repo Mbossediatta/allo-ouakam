@@ -238,10 +238,10 @@ function StaffDashboard() {
     .sort((a, b) => b.value - a.value)
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {/* ---------- Bandeau d'accueil ---------- */}
       <Reveal>
-        <section aria-labelledby="hello" className="relative isolate overflow-hidden rounded-3xl bg-night p-6 text-white shadow-card sm:p-8">
+        <section aria-labelledby="hello" className="relative isolate overflow-hidden rounded-3xl bg-night p-5 text-white shadow-card sm:px-6 sm:py-5">
           <div aria-hidden className="absolute -top-28 -right-20 -z-10 size-96 rounded-full bg-primary/35 blur-3xl" />
           <div aria-hidden className="absolute -bottom-40 left-1/3 -z-10 size-96 rounded-full bg-info/20 blur-3xl" />
           <div
@@ -250,13 +250,13 @@ function StaffDashboard() {
             style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '22px 22px' }}
           />
           <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex min-w-0 flex-col gap-2">
               <p className="text-sm font-medium text-white/60 first-letter:uppercase">{formatDate(new Date().toISOString(), 'fr', { dateStyle: 'full' })}</p>
-              <h1 id="hello" className="font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+              <h1 id="hello" className="font-display text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">
                 {hour < 18 ? 'Bonjour' : 'Bonsoir'}
                 {firstName && `, ${firstName}`}
               </h1>
-              <p className="max-w-2xl text-base leading-7 text-white/80">
+              <p className="max-w-2xl text-[0.9375rem] leading-6 text-white/80">
                 {pending.length ? (
                   <>
                     Aujourd’hui à la mairie de Ouakam : <span className="font-semibold text-white">{pending.join(', ')}</span>.
@@ -275,7 +275,7 @@ function StaffDashboard() {
                       key={to}
                       to={to}
                       className={cn(
-                        'inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-150',
+                        'inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-150',
                         i === 0 ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20',
                       )}
                     >
@@ -287,8 +287,8 @@ function StaffDashboard() {
               )}
             </div>
             {canSeeReports && (
-              <div className="flex items-center gap-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 backdrop-blur-sm">
-                <Ring value={resolutionRate} color="#ffffff" label="Taux de résolution" onDark />
+              <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10 backdrop-blur-sm">
+                <Ring value={resolutionRate} size={88} color="#ffffff" label="Taux de résolution" onDark />
                 <div className="flex flex-col gap-1">
                   <p className="font-display font-bold">Taux de résolution</p>
                   <p className="max-w-44 text-sm leading-5 text-white/65">{plural(done, 'signalement réglé', 'signalements réglés')} sur {all.length}</p>
@@ -306,11 +306,11 @@ function StaffDashboard() {
             <StaggerItem key={tile.label}>
               <Link
                 to={tile.to}
-                className={cn(card, 'group relative flex h-full flex-col gap-4 overflow-hidden p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-3 focus-visible:outline-info')}
+                className={cn(card, 'group relative flex h-full flex-col gap-3 overflow-hidden p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-3 focus-visible:outline-info')}
               >
                 <span aria-hidden className={cn('absolute inset-x-0 top-0 h-1', accent)} />
                 <span className="flex items-center gap-3">
-                  <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', chip)}>
+                  <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', chip)}>
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
@@ -321,7 +321,7 @@ function StaffDashboard() {
                 </span>
                 <span className="mt-auto flex items-end justify-between gap-3">
                   <span className="flex flex-col gap-1.5">
-                    <CountUp value={tile.value} format={(n) => String(Math.round(n))} className="font-display text-4xl leading-none font-bold tabular-nums text-ink" />
+                    <CountUp value={tile.value} format={(n) => String(Math.round(n))} className="font-display text-3xl leading-none font-bold tabular-nums text-ink" />
                     {alert && (
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-dark">
                         <Timer className="size-3" aria-hidden />
@@ -342,9 +342,9 @@ function StaffDashboard() {
       ) : (
         <>
           {/* ---------- Activité et priorités ---------- */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
             <Reveal className="min-w-0">
-              <section aria-labelledby="trend" className={cn(card, 'h-full p-5')}>
+              <section aria-labelledby="trend" className={cn(card, 'h-full p-4 sm:p-5')}>
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 id="trend" className="font-display text-base font-bold">Activité des 14 derniers jours</h2>
@@ -362,7 +362,7 @@ function StaffDashboard() {
                     </span>
                   </div>
                 </div>
-                <TrendChart data={trend} height={220} />
+                <TrendChart data={trend} height={190} />
               </section>
             </Reveal>
             <Reveal className="min-w-0" delay={0.08}>
@@ -371,7 +371,7 @@ function StaffDashboard() {
           </div>
 
           {/* ---------- Avancement et qualité ---------- */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,1.6fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,1.6fr)]">
             <section aria-labelledby="states" className={cn(card, 'flex flex-col gap-4 p-5')}>
               <div>
                 <h2 id="states" className="font-display text-base font-bold">Où en sont les signalements ?</h2>
@@ -406,7 +406,7 @@ function StaffDashboard() {
           </div>
 
           {/* ---------- Détail ---------- */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
             <section aria-labelledby="latest" className={cn(card, 'min-w-0 overflow-hidden')}>
               <div className="flex items-center justify-between gap-3 border-b border-line/80 px-5 py-4">
                 <h2 id="latest" className="font-display text-base font-bold">Derniers signalements</h2>
@@ -446,7 +446,7 @@ function StaffDashboard() {
           </div>
 
           {/* Cartes côte à côte : aucune colonne ne s'allonge seule en laissant un vide à côté. */}
-          <div className={cn('grid grid-cols-1 items-start gap-5 md:grid-cols-2', canSeeBudget && 'xl:grid-cols-3')}>
+          <div className={cn('grid grid-cols-1 items-start gap-4 md:grid-cols-2', canSeeBudget && 'xl:grid-cols-3')}>
             <BarsCard id="by-service" title="Charge par service" sub="Signalements ouverts, par service responsable" rows={openByService} unit="signalements ouverts" empty="Aucun signalement ouvert." />
             <BarsCard id="by-type" title="Signalements par type" sub="Tous les signalements reçus" rows={byType} unit="signalements" empty="Aucun signalement reçu." />
             {canSeeBudget &&

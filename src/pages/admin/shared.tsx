@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ArrowRightLeft, CircleAlert, CircleCheck, Inbox, type LucideIcon } from 'lucide-react'
+import { ArrowRightLeft, CircleAlert, CircleCheck, Inbox, Pencil, Trash2, type LucideIcon } from 'lucide-react'
 import { NAV } from './nav'
 import type { Quartier, Report, ReportType } from '@/data/types'
 import { cn } from '@/components/ui'
@@ -80,7 +81,7 @@ export function AdminTitle({ title, intro, children, icon }: { title: string; in
   const item = NAV.flatMap(({ group, items }) => items.map((i) => ({ ...i, group }))).find((i) => i.to === pathname)
   const Icon = icon ?? item?.icon
   return (
-    <header className="relative isolate overflow-hidden rounded-3xl bg-night px-5 py-6 text-white shadow-card sm:px-7">
+    <header className="relative isolate overflow-hidden rounded-3xl bg-night px-5 py-4 text-white shadow-card sm:px-6 sm:py-5">
       <div aria-hidden className="absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-primary/30 blur-3xl" />
       <div aria-hidden className="absolute -bottom-32 left-1/4 -z-10 size-72 rounded-full bg-info/15 blur-3xl" />
       <div
@@ -91,19 +92,82 @@ export function AdminTitle({ title, intro, children, icon }: { title: string; in
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-start gap-4">
           {Icon && (
-            <span className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15 sm:grid">
-              <Icon className="size-6" aria-hidden />
+            <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15 sm:grid">
+              <Icon className="size-5" aria-hidden />
             </span>
           )}
           <div className="min-w-0">
             {item?.group && <p className="mb-1 text-[0.6875rem] font-bold tracking-[0.12em] text-white/50 uppercase">{item.group}</p>}
-            <h1 className="font-display text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">{title}</h1>
+            <h1 className="font-display text-xl leading-tight font-bold tracking-tight sm:text-2xl">{title}</h1>
             {intro && <p className="mt-1.5 max-w-3xl text-sm leading-6 text-white/70">{intro}</p>}
           </div>
         </div>
         {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
     </header>
+  )
+}
+
+/** Petit bouton rond (modifier, retirer…) avec son libellé pour les lecteurs d'écran. */
+export function RoundButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="grid size-9 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary disabled:opacity-50"
+    >
+      {children}
+    </button>
+  )
+}
+
+export function EditButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <RoundButton label={label} onClick={onClick}>
+      <Pencil className="size-4" aria-hidden />
+    </RoundButton>
+  )
+}
+
+/**
+ * Suppression en deux temps, sans fenêtre du navigateur : la corbeille demande confirmation sur place.
+ * text : bouton écrit (« Supprimer ») au lieu de l'icône seule.
+ */
+export function ConfirmDelete({ label, onConfirm, pending, text }: { label: string; onConfirm: () => void; pending?: boolean; text?: string }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking)
+    return text ? (
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
+      >
+        <Trash2 className="size-4" aria-hidden />
+        {text}
+      </button>
+    ) : (
+      <RoundButton label={label} onClick={() => setAsking(true)}>
+        <Trash2 className="size-4" aria-hidden />
+      </RoundButton>
+    )
+  return (
+    <span role="group" aria-label={label} className="inline-flex flex-wrap items-center gap-1.5 rounded-full bg-primary-soft py-1 pr-1 pl-3">
+      <span className="text-xs font-semibold text-primary-dark">Supprimer définitivement ?</span>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={onConfirm}
+        className="min-h-8 rounded-full bg-primary px-3 text-xs font-bold text-white hover:bg-primary-dark disabled:opacity-60"
+      >
+        {pending ? '…' : 'Oui'}
+      </button>
+      <button type="button" onClick={() => setAsking(false)} className="min-h-8 rounded-full px-3 text-xs font-semibold text-ink hover:bg-white">
+        Annuler
+      </button>
+    </span>
   )
 }
 

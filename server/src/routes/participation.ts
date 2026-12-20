@@ -201,6 +201,13 @@ export async function participationRoutes(app: FastifyInstance, { db }: { db: Db
       }
     })
 
+    admin.delete<{ Params: { reference: string } }>('/api/admin/appointments/:reference', async (req, reply) => {
+      const [row] = await db.query<AppointmentRow>(`DELETE FROM appointments WHERE reference = $1 RETURNING *`, [req.params.reference])
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Rendez-vous supprimé', `${row.reference} · ${row.name}`)
+      return { ok: true }
+    })
+
     admin.get('/api/admin/slots', async () => slotState(db))
     admin.post('/api/admin/slots/toggle', async (req, reply) => {
       const s = parse(z.object({ id: z.string() }), req.body, reply)

@@ -97,6 +97,18 @@ export async function territoryRoutes(app: FastifyInstance, { db }: { db: Db }) 
       await audit(db, req.staff!, `Équipement ajouté (${KIND_LABEL[f.kind]})`, f.name)
       return reply.code(201).send(toFacility(row!))
     })
+    admin.put<{ Params: { id: string } }>('/api/admin/facilities/:id', async (req, reply) => {
+      const f = parse(facilityInput, req.body, reply)
+      if (!f) return
+      if (f.quartierId && !(await quartierExists(f.quartierId))) return reply.code(400).send({ error: 'unknown-quartier' })
+      const [row] = await db.query<FacilityRow>(
+        `UPDATE facilities SET kind = $2, name = $3, quartier_id = $4, lat = $5, lng = $6 WHERE id = $1 RETURNING *`,
+        [byId(req.params.id), f.kind, f.name, f.quartierId ?? null, f.lat, f.lng],
+      )
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Équipement modifié', f.name)
+      return toFacility(row)
+    })
     admin.delete<{ Params: { id: string } }>('/api/admin/facilities/:id', async (req, reply) => {
       const [row] = await db.query<FacilityRow>(`DELETE FROM facilities WHERE id = $1 RETURNING *`, [byId(req.params.id)])
       if (!row) return reply.code(404).send({ error: 'not-found' })
@@ -115,6 +127,18 @@ export async function territoryRoutes(app: FastifyInstance, { db }: { db: Db }) 
       )
       await audit(db, req.staff!, 'Artisan ajouté à l’annuaire', a.name)
       return reply.code(201).send(toArtisan(row!))
+    })
+    admin.put<{ Params: { id: string } }>('/api/admin/artisans/:id', async (req, reply) => {
+      const a = parse(artisanInput, req.body, reply)
+      if (!a) return
+      if (!(await quartierExists(a.quartierId))) return reply.code(400).send({ error: 'unknown-quartier' })
+      const [row] = await db.query<ArtisanRow>(
+        `UPDATE artisans SET name = $2, trade = $3, quartier_id = $4, phone = $5 WHERE id = $1 RETURNING *`,
+        [byId(req.params.id), a.name, a.trade, a.quartierId, normalizePhone(a.phone)],
+      )
+      if (!row) return reply.code(404).send({ error: 'not-found' })
+      await audit(db, req.staff!, 'Artisan modifié', a.name)
+      return toArtisan(row)
     })
     admin.delete<{ Params: { id: string } }>('/api/admin/artisans/:id', async (req, reply) => {
       const [row] = await db.query<ArtisanRow>(`DELETE FROM artisans WHERE id = $1 RETURNING *`, [byId(req.params.id)])

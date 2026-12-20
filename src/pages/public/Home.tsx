@@ -13,6 +13,7 @@ import {
   Clock,
   Construction,
   Droplet,
+  HandCoins,
   Lightbulb,
   MapPin,
   MessageSquareWarning,
@@ -27,12 +28,12 @@ import { RealisationCard } from '@/components/RealisationCard'
 import { SiteSearch } from '@/components/SiteSearch'
 import { CountUp, EASE, Reveal, StaggerItem, StaggerList } from '@/components/motion'
 import { ErrorState, NewsPhoto, PlacePhoto, Skeleton, VoicePill, cn } from '@/components/ui'
-import { useAnnouncements, useBudget, useMayorSlots, useQuartierStats, useQuartiers, useRealisations, useVoiceJournal } from '@/data/queries'
+import { useAids, useAnnouncements, useBudget, useMayorSlots, useQuartierStats, useQuartiers, useRealisations, useVoiceJournal } from '@/data/queries'
 import { fileUrl } from '@/data/http'
 import { PHOTOS, type PhotoKey } from '@/data/photos'
 import type { ReportType } from '@/data/types'
 import { useLang } from '@/hooks/useLang'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatDate, formatFCFA, formatNumber } from '@/lib/format'
 import { officeState } from '@/lib/hours'
 
 export default function Home() {
@@ -41,6 +42,7 @@ export default function Home() {
       <NewsTicker />
       <Hero />
       <QuickAccess />
+      <FeaturedAid />
       <ReportFeature />
       <KeyFigures />
       <News />
@@ -252,6 +254,62 @@ function QuickAccess() {
           </StaggerItem>
         ))}
       </StaggerList>
+    </section>
+  )
+}
+
+/* Aide en vedette : la plus proche de sa date limite, tant que le dépôt est ouvert. */
+
+function FeaturedAid() {
+  const { t } = useTranslation()
+  const { lang, l } = useLang()
+  const { data } = useAids()
+  const open = (data ?? []).filter((p) => p.open).sort((a, b) => a.deadline.localeCompare(b.deadline))
+  const aid = open[0]
+  if (!aid) return null
+  const now = new Date()
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const daysLeft = Math.round((Date.parse(aid.deadline) - today) / 86_400_000)
+  return (
+    <section aria-labelledby="featured-aid" className="container-page mt-8 lg:mt-10">
+      <Reveal>
+        <div className="relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-sand p-5 ring-1 ring-black/5 sm:p-7 md:flex-row md:items-center">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-float">
+            <HandCoins className="size-7" strokeWidth={1.75} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="kicker text-primary">
+              {t(aid.kind === 'financement' ? 'home.aid.kickerFunding' : 'home.aid.kicker')}
+              {daysLeft >= 0 && daysLeft <= 7 && (
+                <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[0.6875rem] tracking-normal text-white normal-case">
+                  {daysLeft === 0 ? t('home.aid.lastDay') : t('home.aid.daysLeft', { count: daysLeft })}
+                </span>
+              )}
+            </p>
+            <h2 id="featured-aid" className="mt-1 font-display text-xl leading-tight font-bold sm:text-2xl">
+              {l(aid.title)}
+            </h2>
+            <p className="mt-1.5 text-sm text-ink-soft">
+              {t('home.aid.until', { date: formatDate(aid.deadline, lang, { day: 'numeric', month: 'long' }) })}
+              {aid.amount ? ` · ${formatFCFA(aid.amount, lang)}` : ''}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 md:flex-col md:items-stretch">
+            <Link
+              to={`/services/aides/demande/${aid.id}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-white transition-colors hover:bg-primary-dark"
+            >
+              {t('home.aid.apply')}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            {open.length > 1 && (
+              <Link to="/services/aides" className="inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-semibold underline-offset-4 hover:underline">
+                {t('home.aid.all', { count: open.length })}
+              </Link>
+            )}
+          </div>
+        </div>
+      </Reveal>
     </section>
   )
 }

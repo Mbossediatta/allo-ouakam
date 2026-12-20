@@ -41,6 +41,7 @@ const PREFIXES: [string, Module][] = [
   ['/api/admin/voice-journals', 'contents'],
   ['/api/admin/uploads', 'contents'],
   ['/api/admin/aids', 'aids'],
+  ['/api/admin/alerts', 'contents'],
   ['/api/admin/quartiers', 'admin'],
   ['/api/admin/staff', 'admin'],
   ['/api/admin/audit', 'admin'],

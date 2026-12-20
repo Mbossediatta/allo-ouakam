@@ -12,6 +12,7 @@ import type {
   AidProgram,
   AidRequest,
   AidStatus,
+  PortalAlert,
   StaffAidProgram,
   StaffAidRequest,
   Announcement,
@@ -122,6 +123,8 @@ export const api = {
   announcements: () => http<Announcement[]>('GET', '/api/announcements'),
   announcement: (aid: string) => http<Announcement>('GET', `/api/announcements/${id(aid)}`),
   jobs: () => http<JobOffer[]>('GET', '/api/jobs'),
+  /** Alertes en cours, affichées en haut du portail. */
+  alerts: () => http<PortalAlert[]>('GET', '/api/alerts'),
 
   // ---------- Signalements ----------
   async submitReport({ photo, voice, ...input }: ReportInput): Promise<Report> {
@@ -200,9 +203,11 @@ export const adminApi = {
   forward: (rid: string, service: string) => http<Report>('POST', `/api/admin/reports/${id(rid)}/forward`, { service }),
   resolve: (rid: string, note: string) => http<Report>('POST', `/api/admin/reports/${id(rid)}/resolve`, { note }),
   reopen: (rid: string) => http<Report>('POST', `/api/admin/reports/${id(rid)}/reopen`),
+  removeReport: (rid: string) => http('DELETE', `/api/admin/reports/${id(rid)}`).then(() => true),
 
   // Rendez-vous et agenda
   appointments: () => http<Appointment[]>('GET', '/api/admin/appointments'),
+  removeAppointment: (reference: string) => http('DELETE', `/api/admin/appointments/${id(reference)}`).then(() => true),
   setAppointment: (reference: string, status: AppointmentStatus) =>
     http<Appointment>('POST', `/api/admin/appointments/${id(reference)}/status`, { status }).then(() => true),
   slots: () => http<(Slot & { blocked: boolean; booked: boolean })[]>('GET', '/api/admin/slots'),
@@ -226,12 +231,20 @@ export const adminApi = {
   setAidProgramClosed: (pid: string, closed: boolean) => http('POST', `/api/admin/aids/programs/${id(pid)}/closed`, { closed }).then(() => true),
   removeAidProgram: (pid: string) => http('DELETE', `/api/admin/aids/programs/${id(pid)}`).then(() => true),
   aidRequests: () => http<StaffAidRequest[]>('GET', '/api/admin/aids/requests'),
+  removeAidRequest: (reference: string) => http('DELETE', `/api/admin/aids/requests/${id(reference)}`).then(() => true),
   setAidRequest: (reference: string, status: AidStatus, answer?: string) =>
     http<StaffAidRequest>('POST', `/api/admin/aids/requests/${id(reference)}/status`, { status, answer }),
 
   // Actualités
   publish: (input: Omit<Announcement, 'id' | 'date'>) => http<Announcement>('POST', '/api/admin/announcements', input),
   unpublish: (aid: string) => http('DELETE', `/api/admin/announcements/${id(aid)}`).then(() => true),
+  updateAnnouncement: (aid: string, input: Omit<Announcement, 'id' | 'date'>) => http<Announcement>('PUT', `/api/admin/announcements/${id(aid)}`, input),
+
+  // Alertes aux habitants
+  adminAlerts: () => http<PortalAlert[]>('GET', '/api/admin/alerts'),
+  addAlert: (input: Pick<PortalAlert, 'level' | 'message' | 'endsOn'>) => http<PortalAlert>('POST', '/api/admin/alerts', input),
+  updateAlert: (aid: string, input: Pick<PortalAlert, 'level' | 'message' | 'endsOn'>) => http<PortalAlert>('PUT', `/api/admin/alerts/${id(aid)}`, input),
+  removeAlert: (aid: string) => http('DELETE', `/api/admin/alerts/${id(aid)}`).then(() => true),
 
   // Chantiers et réalisations
   realisations: () => http<Realisation[]>('GET', '/api/admin/realisations'),
@@ -239,17 +252,22 @@ export const adminApi = {
     http('POST', `/api/admin/realisations/${id(rid)}/status`, { status }).then(() => true),
   addRealisation: (input: Omit<Realisation, 'id' | 'lat' | 'lng' | 'partners'> & { partners?: string[] }) =>
     http<Realisation>('POST', '/api/admin/realisations', input),
+  updateRealisation: (rid: string, input: Omit<Realisation, 'id' | 'lat' | 'lng' | 'partners'> & { partners?: string[] }) =>
+    http<Realisation>('PUT', `/api/admin/realisations/${id(rid)}`, input),
   removeRealisation: (rid: string) => http('DELETE', `/api/admin/realisations/${id(rid)}`).then(() => true),
 
   // Emploi et formations
   jobs: () => http<JobOffer[]>('GET', '/api/admin/jobs'),
   addJob: (input: Omit<JobOffer, 'id'>) => http<JobOffer>('POST', '/api/admin/jobs', input),
+  updateJob: (jid: string, input: Omit<JobOffer, 'id'>) => http<JobOffer>('PUT', `/api/admin/jobs/${id(jid)}`, input),
   removeJob: (jid: string) => http('DELETE', `/api/admin/jobs/${id(jid)}`).then(() => true),
 
   // Équipements de la carte, annuaire des artisans, journal vocal
   addFacility: (input: Omit<Facility, 'id'>) => http<Facility>('POST', '/api/admin/facilities', input),
+  updateFacility: (fid: string, input: Omit<Facility, 'id'>) => http<Facility>('PUT', `/api/admin/facilities/${id(fid)}`, input),
   removeFacility: (fid: string) => http('DELETE', `/api/admin/facilities/${id(fid)}`).then(() => true),
   addArtisan: (input: Omit<Artisan, 'id'>) => http<Artisan>('POST', '/api/admin/artisans', input),
+  updateArtisan: (aid: string, input: Omit<Artisan, 'id'>) => http<Artisan>('PUT', `/api/admin/artisans/${id(aid)}`, input),
   removeArtisan: (aid: string) => http('DELETE', `/api/admin/artisans/${id(aid)}`).then(() => true),
   addVoiceJournal: (input: Omit<VoiceJournal, 'id' | 'publishedAt'> & { audioUrl: string }) =>
     http<VoiceJournal>('POST', '/api/admin/voice-journals', input),

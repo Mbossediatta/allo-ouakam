@@ -217,7 +217,19 @@ export interface VoiceJournal {
 // ---------- Aides et financements ----------
 export type AidProgramKind = 'aide' | 'financement'
 export type AidCategory = 'projet' | 'association' | 'social' | 'autre'
-export type AidStatus = 'received' | 'review' | 'accepted' | 'refused'
+/** delivered : aide remise au bénéficiaire, après acceptation. */
+export type AidStatus = 'received' | 'review' | 'accepted' | 'refused' | 'delivered'
+
+/** Alerte aux habitants (coupure d'eau, nettoyage…) affichée en haut du portail jusqu'à son dernier jour. */
+export interface PortalAlert {
+  id: string
+  level: 'info' | 'urgent'
+  message: Localized
+  /** Dernier jour d'affichage (AAAA-MM-JJ). */
+  endsOn: string
+  createdAt: string
+  active: boolean
+}
 
 /** Aide publiée par la mairie (aide Tabaski, fonds pour les jeunes…). */
 export interface AidProgram {

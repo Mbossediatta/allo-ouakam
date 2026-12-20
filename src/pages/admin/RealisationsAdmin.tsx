@@ -6,13 +6,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence } from 'motion/react'
-import { ExternalLink, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Plus } from 'lucide-react'
 import { adminApi } from '@/data/api'
 import { useAdminRealisations, useQuartiers } from '@/data/queries'
 import type { ProjectStatus, Realisation } from '@/data/types'
 import { formatDate, formatFCFAShort } from '@/lib/format'
 import { Button, EmptyState, ErrorState, SelectField, Skeleton, TextArea, TextField, cn } from '@/components/ui'
-import { AdminTitle, MutationFeedback } from './shared'
+import type { Localized } from '@/data/types'
+import { AdminTitle, ConfirmDelete, EditButton, MutationFeedback } from './shared'
 import { SlidePanel } from './SlidePanel'
 
 const CATEGORY_LABEL: Record<Realisation['category'], string> = {
@@ -38,11 +39,14 @@ const schema = z.object({
 })
 type Values = z.infer<typeof schema>
 
+/** Garde la traduction wolof si elle avait été saisie à part ; sinon elle suit le français. */
+const keepWo = (old: Localized | undefined, fr: string): Localized => ({ fr, wo: old && old.wo !== old.fr ? old.wo : fr })
+
 export default function RealisationsAdmin() {
   const { data, isPending, isError, refetch } = useAdminRealisations()
   const quartiers = useQuartiers()
   const qc = useQueryClient()
-  const [adding, setAdding] = useState(false)
+  const [panel, setPanel] = useState<'new' | Realisation | null>(null)
   const refresh = () => void qc.invalidateQueries()
   const setStatus = useMutation({ mutationFn: (v: { id: string; status: ProjectStatus }) => adminApi.setRealisationStatus(v.id, v.status), onSuccess: refresh })
   const remove = useMutation({ mutationFn: adminApi.removeRealisation, onSuccess: refresh })
@@ -56,7 +60,7 @@ export default function RealisationsAdmin() {
         intro={data ? `${data.length} chantiers publiés · ${formatFCFAShort(total, 'fr')} engagés (montants internes, non publiés).` : undefined}
       >
         {canEdit && (
-          <Button onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
+          <Button onClick={() => setPanel('new')} icon={<Plus className="size-4" aria-hidden />} className="min-h-10 px-4 text-sm">
             Nouveau chantier
           </Button>
         )}
@@ -114,16 +118,10 @@ export default function RealisationsAdmin() {
                   </select>
                 </label>
                 {canEdit && (
-                  <button
-                    type="button"
-                    disabled={remove.isPending}
-                    onClick={() => remove.mutate(r.id)}
-                    aria-busy={remove.isPending || undefined}
-                    className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-primary-soft hover:text-primary disabled:opacity-50"
-                    aria-label={`Retirer « ${r.title.fr} »`}
-                  >
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
+                  <div className="flex items-center gap-0.5">
+                    <EditButton label={`Modifier « ${r.title.fr} »`} onClick={() => setPanel(r)} />
+                    <ConfirmDelete label={`Retirer « ${r.title.fr} »`} pending={remove.isPending} onConfirm={() => remove.mutate(r.id)} />
+                  </div>
                 )}
               </div>
             </li>
@@ -131,12 +129,16 @@ export default function RealisationsAdmin() {
         </ul>
       )}
 
-      <AnimatePresence>{adding && <NewRealisation onClose={() => setAdding(false)} onDone={refresh} />}</AnimatePresence>
+      <AnimatePresence>
+        {panel && (
+          <RealisationForm key={panel === 'new' ? 'new' : panel.id} item={panel === 'new' ? undefined : panel} onClose={() => setPanel(null)} onDone={refresh} />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-function NewRealisation({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function RealisationForm({ item, onClose, onDone }: { item?: Realisation; onClose: () => void; onDone: () => void }) {
   const quartiers = useQuartiers()
   const {
     register,
@@ -146,19 +148,34 @@ function NewRealisation({ onClose, onDone }: { onClose: () => void; onDone: () =
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { quartierId: quartiers.data?.[0]?.id ?? '', category: 'route', status: 'planned', date: new Date().toISOString().slice(0, 10) },
+    defaultValues: item
+      ? {
+          title: item.title.fr,
+          summary: item.summary.fr,
+          quartierId: item.quartierId,
+          category: item.category,
+          status: item.status,
+          cost: item.cost ? String(item.cost) : '',
+          date: item.date.slice(0, 10),
+        }
+      : { quartierId: quartiers.data?.[0]?.id ?? '', category: 'route', status: 'planned', date: new Date().toISOString().slice(0, 10) },
   })
   useEffect(() => {
     if (!getValues('quartierId') && quartiers.data?.[0]) setValue('quartierId', quartiers.data[0].id)
   }, [getValues, quartiers.data, setValue])
   const add = useMutation({
-    mutationFn: (v: Values) =>
-      adminApi.addRealisation({
+    mutationFn: (v: Values) => {
+      const input = {
         ...v,
         cost: v.cost.trim() ? Number(v.cost.replace(/\s/g, '')) : undefined,
-        title: { fr: v.title, wo: v.title },
-        summary: { fr: v.summary, wo: v.summary },
-      }),
+        title: keepWo(item?.title, v.title),
+        summary: keepWo(item?.summary, v.summary),
+        // Photos et vidéo déjà en ligne : conservées telles quelles.
+        photo: item?.photo,
+        photoBefore: item?.photoBefore,
+      }
+      return item ? adminApi.updateRealisation(item.id, input) : adminApi.addRealisation(input)
+    },
     onSuccess: () => {
       onDone()
       onClose()
@@ -166,11 +183,11 @@ function NewRealisation({ onClose, onDone }: { onClose: () => void; onDone: () =
   })
   return (
     <SlidePanel
-      title="Nouveau chantier"
+      title={item ? 'Modifier le chantier' : 'Nouveau chantier'}
       onClose={onClose}
       footer={
         <Button form="new-real" type="submit" loading={add.isPending} className="w-full">
-          Publier le chantier
+          {item ? 'Enregistrer les modifications' : 'Publier le chantier'}
         </Button>
       }
     >

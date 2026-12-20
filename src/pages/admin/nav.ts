@@ -14,6 +14,7 @@ import {
   PiggyBank,
   Radio,
   ShieldCheck,
+  Siren,
   Store,
   Vote,
 } from 'lucide-react'
@@ -43,6 +44,7 @@ export const NAV: { group?: string; items: NavItem[] }[] = [
     group: 'Contenus',
     items: [
       { to: '/admin/actualites', label: 'Actualités', icon: Megaphone, module: 'contents' },
+      { to: '/admin/alertes', label: 'Alertes aux habitants', icon: Siren, module: 'contents' },
       { to: '/admin/chantiers', label: 'Chantiers', icon: HardHat, module: 'contents' },
       { to: '/admin/journal-vocal', label: 'Journal vocal', icon: Radio, module: 'contents' },
       { to: '/admin/emploi', label: 'Emploi et formations', icon: BriefcaseBusiness, module: 'contents' },

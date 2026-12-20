@@ -232,6 +232,16 @@
       "budgetDays_one": "Wote bi dina jeex ci {{count}} fan",
       "budgetDays_other": "Wote bi dina jeex ci {{count}} fan",
       "mayor": "Rendez-vous bu jot bu topp ak meer bi"
+    },
+    "aid": {
+      "kicker": "Ndimbalu méri bi",
+      "kickerFunding": "Xaalis bu méri bi di jox",
+      "until": "Yónnee sa laaj ba {{date}}",
+      "daysLeft_one": "Ëllëg mooy bés bu mujj bi",
+      "daysLeft_other": "{{count}} fan kese ci des",
+      "lastDay": "Tey mooy bés bu mujj bi",
+      "apply": "Yónnee sama laaj",
+      "all": "Xool {{count}} ndimbal yi ubbeeku"
     }
   },
   "real": {
@@ -518,7 +528,8 @@
       "received": "Agsi na",
       "review": "Ñu ngi koy seet",
       "accepted": "Nangu nañu ko",
-      "refused": "Nanguwuñu ko"
+      "refused": "Nanguwuñu ko",
+      "delivered": "Jot nañu ndimbal bi"
     },
     "categories": {
       "projet": "Projet walla liggéey (njaay, atelier, GIE…)",
@@ -765,5 +776,10 @@
     "row": "Installer aplikasion bi",
     "button": "Installer",
     "later": "Ci kanam"
+  },
+  "alerts": {
+    "urgent": "Xibaar bu jamp",
+    "info": "Xibaaru méri bi",
+    "hide": "Nëbb xibaar bii"
   }
 }

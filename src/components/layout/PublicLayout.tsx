@@ -8,7 +8,7 @@ import { PageSkeleton } from '@/components/ui'
 import { BottomNav } from './BottomNav'
 import { Footer } from './Footer'
 import { Header } from './Header'
-import { OfflineBanner, RelayBanner } from './Banners'
+import { AlertBanner, OfflineBanner, RelayBanner } from './Banners'
 import { InstallInvite } from '@/components/InstallInvite'
 
 export function PublicLayout() {
@@ -28,6 +28,7 @@ export function PublicLayout() {
         {t('common.skip')}
       </a>
       <Header />
+      <AlertBanner />
       <OfflineBanner />
       <RelayBanner />
       <main id="contenu" className="flex-1 pb-8">

@@ -8,7 +8,7 @@ import type { AppointmentStatus } from '@/data/types'
 import { formatDate, maskPhone } from '@/lib/format'
 import { Button, cn, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { StaggerItem, StaggerList } from '@/components/motion'
-import { AdminTitle, ago, MutationFeedback } from './shared'
+import { AdminTitle, ago, ConfirmDelete, MutationFeedback } from './shared'
 
 const LABEL: Record<AppointmentStatus, string> = { pending: 'À confirmer', confirmed: 'Confirmé', declined: 'Refusé' }
 const STYLE: Record<AppointmentStatus, string> = {
@@ -24,6 +24,10 @@ export default function Appointments() {
   const canEdit = useCanEdit('appointments')
   const set = useMutation({
     mutationFn: ({ ref, status }: { ref: string; status: AppointmentStatus }) => adminApi.setAppointment(ref, status),
+    onSuccess: () => void qc.invalidateQueries(),
+  })
+  const remove = useMutation({
+    mutationFn: (ref: string) => adminApi.removeAppointment(ref),
     onSuccess: () => void qc.invalidateQueries(),
   })
 
@@ -50,7 +54,10 @@ export default function Appointments() {
         ))}
       </div>
 
-      <MutationFeedback error={set.error} success={set.isSuccess ? 'Statut du rendez-vous mis à jour.' : undefined} />
+      <MutationFeedback
+        error={set.error ?? remove.error}
+        success={remove.isSuccess ? 'Demande supprimée, le créneau est de nouveau libre.' : set.isSuccess ? 'Statut du rendez-vous mis à jour.' : undefined}
+      />
 
       {isError ? (
         <ErrorState onRetry={() => void refetch()} />
@@ -86,8 +93,15 @@ export default function Appointments() {
                 <p className="flex-1 text-sm">{a.subject}</p>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                   <span className="text-xs text-ink-soft">{a.reference} · demandé {ago(a.createdAt)}</span>
-                  {canEdit && a.status === 'pending' && (
-                    <div className="flex gap-2">
+                  {canEdit && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ConfirmDelete
+                        label={`Supprimer la demande ${a.reference}`}
+                        pending={remove.isPending && remove.variables === a.reference}
+                        onConfirm={() => remove.mutate(a.reference)}
+                      />
+                      {a.status === 'pending' && (
+                        <>
                       <Button
                         variant="ghost"
                         className="min-h-9 px-3 text-sm"
@@ -107,6 +121,8 @@ export default function Appointments() {
                       >
                         Confirmer
                       </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>

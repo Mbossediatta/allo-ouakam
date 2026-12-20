@@ -15,6 +15,7 @@ const AID_STYLE: Record<AidStatus, string> = {
   review: 'bg-info/10 text-info',
   accepted: 'bg-success/10 text-success',
   refused: 'bg-ink/5 text-ink-soft',
+  delivered: 'bg-success text-white',
 }
 
 export default function MonEspace() {

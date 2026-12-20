@@ -39,6 +39,7 @@ const AdminAgents = lazy(() => import('@/pages/admin/Agents'))
 const AdminQuartiers = lazy(() => import('@/pages/admin/QuartiersAdmin'))
 const AdminFacilities = lazy(() => import('@/pages/admin/FacilitiesAdmin'))
 const AdminArtisans = lazy(() => import('@/pages/admin/ArtisansAdmin'))
+const AdminAlerts = lazy(() => import('@/pages/admin/AlertsAdmin'))
 const AdminVoiceJournal = lazy(() => import('@/pages/admin/VoiceJournalAdmin'))
 
 const router = createBrowserRouter([
@@ -84,6 +85,7 @@ const router = createBrowserRouter([
       { path: 'chantiers', element: <AdminRealisations /> },
       { path: 'emploi', element: <AdminJobs /> },
       { path: 'artisans', element: <AdminArtisans /> },
+      { path: 'alertes', element: <AdminAlerts /> },
       { path: 'equipements', element: <AdminFacilities /> },
       { path: 'journal-vocal', element: <AdminVoiceJournal /> },
       { path: 'agenda', element: <AdminAgenda /> },
